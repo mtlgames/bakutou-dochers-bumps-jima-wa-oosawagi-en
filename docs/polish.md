@@ -1,2 +1,8 @@
-- [ ] `P7-0E` - "Oh, I went and won!" - The mid-line period in "Well, look at that. I won!" gives a slightly dry, adult pause that dampens the bright, one-beat cheerfulness of `勝っちゃいましたね！` compared with the rest of the kid-friendly cheer pool - `Look at that, I won!`
+- [x] `P7-0E` - "Oh, I went and won!" - The mid-line period in "Well, look at that. I won!" gives a slightly dry, adult pause that dampens the bright, one-beat cheerfulness of `勝っちゃいましたね！` compared with the rest of the kid-friendly cheer pool - `Look at that, I won!` (fixed)
 - [x] `P8-14` - highlight tags include the punctuation, the Japanese highlights only the words (waived: a highlighted run starts on an 8-px cell, so punctuation outside the tags would stand off by up to 7 px)
+- [x] `P11-40` - "Taking part are eight of the island's liveliest folks" is stiff, announcer-style word order for the storyteller - `Eight of the island's liveliest folks are taking part:` (fixed)
+- [x] `P3-00` - ドッチー開催 ("Dochi is being held") - "Tournament" isn't in the Japanese, and the prologue (P11-00, P11-40) calls the same event a festival - `Dochi Festival!` (fixed)
+- [x] `P3-21` - "the ball" reads as one shared ball, the game has several - `Throw the balls,` (fixed; "out of the way" stays: the page is about dodging)
+- [x] `B5-1` (with S8-1) - 優勝, winning the championship, vs 勝ち, winning a match - both read "WINNER" - `CHAMP` (waived: `glossary.md` rules on it)
+- [x] `P7-14` - "Going for a perfect!" sounds clipped - `Going for perfect!` (waived: "a perfect" is the usual word for a round won without damage)
+- [x] `P2-32` - など ("and so on") is dropped from the mouse and Super Scope warning (waived: the game tests for those two, and "etc." doesn't fit the line)

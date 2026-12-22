@@ -44,7 +44,8 @@ The full list of both is `graphics.md`.
   code is needed in the game. The limits are the sheet's VRAM room and the page's line count, not bytes.
   How it is built: `tools/draw.py` (docstrings), boxes in `script/boxes.tsv`, code changes in `engine.md` §English build.
 - `jp_left.py` and `textcover.py` cannot see any of this. The gates have to be image-based: every row of `graphics.md`
-  English in a cold-boot shot.
+  English in a cold-boot shot. `tools/textseen.py` does it: it looks for each drawn line, pixel for pixel, in the frames
+  of the QA tour, and must find none of them in the original's.
 
 ## HUD font
 

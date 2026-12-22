@@ -50,6 +50,7 @@ Binding for every translator and reviewer. Agents propose additions in reports; 
 ## Decisions from earlier batches
 - Title: the logo lettering 爆投ドッチャーズ stays Japanese (D9); B1-1 is only the ribbon under it.
 - 星取表 (table of won rounds, one star a win): "WINS", four letters down the screen.
+- リーチ (one win from winning the match, from mahjong and bingo; blinks over the portrait): "MATCH POINT", two lines.
 - 優勝 (winning the championship): "WINNER" on the podium cloth, 52 px wide ("CHAMPION" needs 64).
 - 勝ち: "WIN" left and "NER" right of the winner. ひきわけ: "DRAW". おわり (game over): "END". おしまい (credits): "The End".
 - はやくニンゲンにもどりたい！ is the same sentence in Kyoko's profile and her cheer line, and plays on the famous

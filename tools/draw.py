@@ -35,7 +35,7 @@ COLOURS = {"S1": (15, 13), "S2 title": (1, 8), "S2 stage": (1, 8), "S3 name": (4
 GOLD = {"levels": [(235, 8), (185, 7), (135, 6), (85, 9)], "extrude": [(1, 1, 10), (2, 2, 10)], "edges": [11]}
 GLASS_TEXT = {9, 10, 11, 12, 13}  # the colours of the Japanese on the continue box; the glass behind it has none of them
 TORTURE = "P11-20"  # in the marker build this page shows every character of the font instead
-BIG = ("S7", "S8", "S9")  # big letters: one sprite each, or left and right of the winner
+BIG = ("S3 reach", "S7", "S8", "S9")  # big letters: two lines, one sprite each, or left and right of the winner
 NAME_BASES =0x2A550  # the 8 character names' tile bases, in character order (S3-1 to S3-8)
 # The names wait off-screen to the right and jump back when a character is chosen ($82:A33C, SBC #$00C8). They are
 # wider now, so they wait 24 px farther out: the distance, and the x of the 4 records.
@@ -287,6 +287,12 @@ def picture(rom, e, k, art, lines, box):
     if g in BIG:  # big letters: one a picture, or half the word left and half right of the winner
         w, h = -(-w0 // 16) * 16, h0
         px, half = bytearray(w * h), len(lines[0]) // 2
+        if g == "S3 reach":  # red letters, a white edge and a dark one, as in the original
+            for n, text in enumerate(lines):
+                tw, cover = lettering(text, w - 4, 12)
+                for (i, j), v in shaded(cover, [(110, 4)], edges=[1, 3]).items():
+                    px[((h - 16 * len(lines)) // 2 + 16 * n + 2 + j) * w + (w - tw) // 2 + i] = v
+            return left, top, w, h, bytes(px)
         words = [(lines[0][:half], 0, 64), (lines[0][half:], 160, 64)] if g == "S8" else [(lines[0][k:k + 1], 0, w0)]
         for text, x, room in words:
             if g == "S8":  # bands of four colours, as in the original
@@ -323,7 +329,11 @@ def picture(rom, e, k, art, lines, box):
         w = -(-max(width(line) for line in lines) // 16) * 16
         w = max(w, box["w"]) if len(e["sprites"]) == 1 and g in ("S2 stage", "S3 name") else w
         h, px = h0, bytearray(w * h0)
-        x0, tops, left = 0, [0], left + (w0 - w) // 2
+        x0, tops, middle = 0, [0], left + w0 // 2
+        if g == "S5":  # these sprites have blank tiles at one end: the middle is that of the letters
+            xs = [left + i % w0 for i, v in enumerate(original) if v]
+            middle = (min(xs) + max(xs) + 1) // 2
+        left = middle - w // 2
     room = {"S6": box["w"], "S1": w - 16}.get(g, w)
     for text, y0 in zip(lines, tops, strict=True):
         tw, _, bits = ink(text)

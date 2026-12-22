@@ -17,6 +17,7 @@
  {"id": "S3-7", "box": "S3 name", "tiles": "0C1FF6", "sprites": [["3F8", "34A8"]], "jp": "キョウコ", "en": "Kyoko"},
  {"id": "S3-8", "box": "S3 name", "tiles": "0C1FF6", "sprites": [["3F8", "348C"]], "jp": "ベイブ", "en": "Babe"},
  {"id": "S3-9", "box": "S3 prompt", "tiles": "0C1FF6", "sprites": [["3F9", "34AC"]], "jp": "どのキャラクターにしますか？", "en": "Which character will you choose?", "notes": "character select: prompt"},
+ {"id": "S3-10", "box": "S3 reach", "tiles": "0C1FF6", "sprites": [["406", "30E8"]], "jp": "リーチ", "en": "MATCH\nPOINT", "notes": "star table, blinking over the portrait of a player who is one win from winning the match (as in mahjong or bingo)"},
  {"id": "S4-1", "tiles": "0B7A27", "sprites": [["404", "380F"]], "jp": "マルチタップがつながってません。", "en": "The multitap isn't connected.", "notes": "battle setup: 3-4 players picked without a multitap"},
  {"id": "S4-2", "tiles": "0B7A27", "sprites": [["439", "380F"]], "jp": "コントローラーがつながってません。", "en": "A controller isn't connected.", "notes": "battle setup: a picked player has no pad"},
  {"id": "S5-1", "tiles": "0B9169", "sprites": [["414", "3004"]], "jp": "パスワードをいれてね！", "en": "Enter your password!", "notes": "password entry"},

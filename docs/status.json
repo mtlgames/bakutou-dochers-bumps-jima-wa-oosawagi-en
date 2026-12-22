@@ -53,8 +53,8 @@
     {
       "phase": 8,
       "name": "QA in the emulator",
-      "check": "python -X utf8 \"$SKILL/scripts/qa_gate.py\" check work/qa/manifest.tsv work/qa/verdicts",
-      "passes": false
+      "check": "python -X utf8 build.py && python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/smoke --route tools/routes/boot.txt --smoke && python -X utf8 tools/textseen.py && python -X utf8 tools/skill.py qa_gate.py check work/qa/manifest.tsv work/qa/verdicts --polish docs/polish.md && python -X utf8 tools/skill.py qa_gate.py check work/qa/story/manifest.tsv work/qa/story/verdicts",
+      "passes": true
     },
     {
       "phase": 9,

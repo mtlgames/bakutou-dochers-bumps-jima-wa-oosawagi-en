@@ -53,7 +53,8 @@ marked (T).
   - `$7E3800` stage 0-5, `$7E3850` round 0-3, `$7EA004` title choice (0 story, 1 password, 2 battle), `$7EA002` human
     players, `$7EA012` wins needed, `$7EA014` continues (BCD), `$7E3852` winner 0-3, `$7EA016`+2n stars of player n.
   - `$7E3802`+2n character of player n: 0 クック, 1 バンジー, 2 コンタ, 3 モギィ, 4 ルーサー, 5 カケル, 6 キョウコ, 7 ベイブ.
-  - `$0014` flags: 1 space stage open (button sequence `$82:C72B` on the title), 4 second quest (L+R held on pad 1 at
+  - `$0014` flags: 1 space stage open (button sequence `$82:C72B` on the title: R L Up Down X Y B A, checked at
+    `$82:C6C6`; at most 5 frames between presses, the first right after the fade; code read, not played), 4 second quest (L+R held on pad 1 at
     power-on: red title, stage records from +$1B0, "true champion" ending), 8 purple title (pad 1 = $C440, pad 2 =
     $3030 held at power-on; no other effect found, not traced further).
   - `$000E` bit $40: the password is typed in, else shown; bit $80: characters can be chosen.
@@ -61,6 +62,8 @@ marked (T).
   credits and prologue `+$12` (next page to load; even and odd pages go to the two halves of the BG3 map). **verified**
 - Stage-clear cheer line: drawn at random (`$82:D7FE`), offsets into the page at `$82:D9A7`; `$82:D82D` and `$82:D87A`
   reject some per character and stage (nothing about a next stage after stages 5 and 6). **verified**
+- After a clear (`$82:D418`): stage 5 goes to the podium and the credits, stage 6 (space) to the special endings and then
+  the title, any other to the password. The story mode never went from 5 to 6, even with flag 1. **verified** (played)
 - Letting player 1 win: write 0 to `$7E3852` and state $0F during a battle (`WIN=1`). The whole story ran this way from
   the prologue to おしまい. **verified**
 - `$01D8` = byte offset of the stage record at `$CE:0000` during a battle load; elsewhere it is scratch.
@@ -95,7 +98,12 @@ marked (T).
   metasprite $3F8 and take their base from the table `$82:A550` (character order); the 6 stage names share $3F7, one
   record each at `$82:AA89`. **verified** (T: labels read back through the new ones)
 - On the character select the names wait 200 px to the right and jump back when chosen (`$82:A33C`, SBC #$00C8).
+- Star table, after the winner's star is added: more stars than `$7EA012` wins the match (`$82:CB14`); as many as that
+  shows リーチ on that player (`$82:CCB9`, records at `$CF:7DDF`), so it means one win to go. **verified**
 - Animal sprites are raw 4bpp in `$C3-$CA` (no text in them: all four sheets viewed).
+- Every metasprite from $3C0 up that the original draws in the 81 warp scenes, or that has an object record, was rendered
+  and viewed in phase 8: no other lettering. $40F is a logo of an earlier title, 爆投ヒーローズ ("Heroes"), in the
+  title's own tiles; only `$82:C595` draws it, and nothing calls that. **verified** (static search, title boot log)
 
 ## English build: code and layout changes (`build.py`)
 

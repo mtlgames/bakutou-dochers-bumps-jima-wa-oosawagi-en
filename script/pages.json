@@ -6,11 +6,11 @@
  {"id": "P2-32", "map": "09EA12", "rows": [50], "jp": "マウス、スコープなどをはずしてね！", "en": "Unplug the Mouse or Super Scope!", "notes": "warning in place of the menu: a SNES Mouse or Super Scope is plugged in"},
  {"id": "P2-52", "map": "09EA12", "rows": [82], "jp": "マルチタップは２Ｐがわに！", "en": "Plug the multitap into port 2!", "notes": "warning in place of the menu: the multitap is in port 1"},
 
- {"id": "P3-00", "map": "0C1B47", "rows": [0, 2, 4, 6], "jp": "ドッチー開催\nやりたいの集まれ！\nバンプス島で\nやるよ！", "en": "Dochi Tournament!\nWant to play?\nCome on over to\nBumps Island!", "notes": "attract mode, page 1: a poster"},
+ {"id": "P3-00", "map": "0C1B47", "rows": [0, 2, 4, 6], "jp": "ドッチー開催\nやりたいの集まれ！\nバンプス島で\nやるよ！", "en": "Dochi Festival!\nWant to play?\nCome on over to\nBumps Island!", "notes": "attract mode, page 1: a poster"},
  {"id": "P3-0B", "map": "0C1B47", "rows": [11], "jp": "ドッチー・ルール", "en": "The Rules of Dochi", "notes": "attract mode, page 2: heading"},
  {"id": "P3-13", "map": "0C1B47", "rows": [19], "jp": "ボールをぶつけろ", "en": "Hit the others\nwith the ball!", "notes": "attract mode, page 3"},
  {"id": "P3-19", "map": "0C1B47", "rows": [25, 27, 29], "jp": "ダメージが\nたまったら\nまけちゃうよ！", "en": "Take too much\ndamage and\nyou lose!", "notes": "attract mode, page 4"},
- {"id": "P3-21", "map": "0C1B47", "rows": [33, 35, 37], "jp": "４人でサバイバル！\nボール投げたり\nジャンプをしたり", "en": "Four-way survival!\nThrow the ball,\njump out of the way...", "notes": "attract mode, page 5"},
+ {"id": "P3-21", "map": "0C1B47", "rows": [33, 35, 37], "jp": "４人でサバイバル！\nボール投げたり\nジャンプをしたり", "en": "Four-way survival!\nThrow the balls,\njump out of the way...", "notes": "attract mode, page 5"},
  {"id": "P3-2A", "map": "0C1B47", "rows": [42, 44], "jp": "おそいボールは\nひろえるぞ！", "en": "You can pick up\nslow balls!", "notes": "attract mode, page 6"},
  {"id": "P3-30", "map": "0C1B47", "rows": [48, 50, 52, 54], "jp": "さあ！\nみんなで\nボールを\nぶつけあえ！", "en": "All right!\nEverybody, throw\nthose balls at\neach other!", "notes": "attract mode, page 7"},
  {"id": "P3-3A", "map": "0C1B47", "rows": [58, 60], "jp": "メンバーの\nしょうかいだ！", "en": "Now let's meet\nthe players!", "notes": "attract mode, page 8: the profiles (P4) follow"},
@@ -39,7 +39,7 @@
  {"id": "P7-08", "box": "P7 stage", "map": "0BFB31", "rows": [8], "jp": "ステージ５クリアー", "en": "Stage 5 Clear!"},
  {"id": "P7-0A", "box": "P7 stage", "map": "0BFB31", "rows": [10], "jp": "ステージ６クリアー", "en": "Stage 6 Clear!"},
  {"id": "P7-0C", "box": "P7 cheer", "map": "0BFB31", "rows": [12], "jp": "やったぜ！", "en": "I did it!", "notes": "P7-0C to P7-20: what the winner says, drawn at random; any character unless noted"},
- {"id": "P7-0E", "box": "P7 cheer", "map": "0BFB31", "rows": [14], "jp": "勝っちゃいましたね！", "en": "Well, look at that. I won!"},
+ {"id": "P7-0E", "box": "P7 cheer", "map": "0BFB31", "rows": [14], "jp": "勝っちゃいましたね！", "en": "Look at that, I won!"},
  {"id": "P7-10", "box": "P7 cheer", "map": "0BFB31", "rows": [16], "jp": "つぎもがんばるぞ！", "en": "I'll give the next one my all, too!", "notes": "not after stages 5 and 6"},
  {"id": "P7-12", "box": "P7 cheer", "map": "0BFB31", "rows": [18], "jp": "負けないぞ！", "en": "I'm not going to lose!"},
  {"id": "P7-14", "box": "P7 cheer", "map": "0BFB31", "rows": [20], "jp": "めざせパーフェクト！", "en": "Going for a perfect!"},
@@ -96,5 +96,5 @@
 
  {"id": "P11-00", "map": "0C7789", "rows": [0, 2, 4, 6, 8, 10, 12], "jp": "バンプス島では年に１回、島をあ\nげてのおまつりがひらかれます。\nそう、ドッチーです。\nえ！\nドッチーをしらないんですか？\nじゃあ、ドッチーについてはなし\nましょう。", "en": "Once a year, all of Bumps Island\nturns out for a big festival.\nThat's right: Dochi!\nWhat!?\nYou've never heard of Dochi?\nThen let me tell you all\nabout it.", "notes": "story prologue, page 1; the text scrolls up the screen, the narrator talks to the player"},
  {"id": "P11-20", "map": "0C7789", "rows": [32, 34, 36, 38, 40, 42, 44], "jp": "ドッチーは島のいたるところでお\nこないます。\nドッチーは、ボールをぶつけあう\nスポーツなんです。\nそして、１位になったものには、\nドッチャーのえいよがあたえられ\nます。", "en": "Dochi is played all over the\nisland. It's a sport where\neveryone throws balls at\neach other.\nAnd whoever comes in first is\ngiven the honored title\nof Docher.", "notes": "story prologue, page 2"},
- {"id": "P11-40", "map": "0C7789", "rows": [64, 66, 68, 70, 72, 74, 76, 78, 80, 82], "jp": "さんかするのは、島のゲンキもの\nクック、コンタ、モギィ、バンジ\nー、ベイブ、ルーサー、カケル、\nキョウコの８人です。\nさあそろそろ、このおまつりがは\nじまります。\nあなたも島でナンバーワンのドッ\nチャーをめざしましょう。\nでは、プレイヤーをえらんでくだ\nさい。", "en": "Taking part are eight of the\nisland's liveliest folks:\nCook, Konta, Mogi, Bungee,\nBabe, Luther, Kakeru and Kyoko.\nThe festival is just about\nto begin.\nWhy not aim to be the island's\nnumber one Docher yourself?\nNow, please choose your player.", "notes": "story prologue, page 3; character select follows"}
+ {"id": "P11-40", "map": "0C7789", "rows": [64, 66, 68, 70, 72, 74, 76, 78, 80, 82], "jp": "さんかするのは、島のゲンキもの\nクック、コンタ、モギィ、バンジ\nー、ベイブ、ルーサー、カケル、\nキョウコの８人です。\nさあそろそろ、このおまつりがは\nじまります。\nあなたも島でナンバーワンのドッ\nチャーをめざしましょう。\nでは、プレイヤーをえらんでくだ\nさい。", "en": "Eight of the island's liveliest\nfolks are taking part:\nCook, Konta, Mogi, Bungee,\nBabe, Luther, Kakeru and Kyoko.\nThe festival is just about\nto begin.\nWhy not aim to be the island's\nnumber one Docher yourself?\nNow, please choose your player.", "notes": "story prologue, page 3; character select follows"}
 ]

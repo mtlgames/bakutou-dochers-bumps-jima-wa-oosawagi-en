@@ -44,7 +44,7 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 |---|---|---|---|---|---|
 | S1 | Attract island name | $0B | 0C0000 | バンプス島 | seen |
 | S2 | Stage map | $19, $17 | 0B0000 | ステージをえらんでね! / ここでバトルぞ! / サバンナ ファーム コールド デザート コースト スペース | seen |
-| S3 | Character select and star table: names, prompt | $17, $21 | 0C1FF6 | クック コンタ モギィ バンジー ベイブ ルーサー カケル キョウコ / どのキャラクターにしますか? The dark kana pieces (tiles $E8-$FF, $140-$156: リ ン エ ナ ー) are leftovers: no metasprite uses them, nothing to translate | seen |
+| S3 | Character select and star table: names, prompt | $17, $21 | 0C1FF6 | クック コンタ モギィ バンジー ベイブ ルーサー カケル キョウコ / どのキャラクターにしますか? / リーチ, blinking over the portrait of a player one win from winning (metasprite $406, tiles $E8-$159, records at `$CF:7DDF`; taken for leftovers until phase 8, warp `stars_full`) | seen |
 | S4 | Battle setup, multitap warning | $1D | 0B7A27 | マルチタップがつながってません。 / コントローラーがつながってません。 | seen |
 | S5 | Password messages | $1F | 0B9169 | パスワードをいれてね! / パスワードがちがいます! / メモってね! | seen |
 | S6 | Continue box | $11 | 0BD0AE | ゲームをつづけますか? (CREDITS is English) | seen |
@@ -53,8 +53,8 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 | S9 | Game over | $33 | 04EB73 | おわり | seen |
 | S10 | Podium flag, 4 wave frames | $35 | 04E2AA | BPS (the company's logo, dark on blue): English already | seen |
 
-26 rows. Metasprite of each label: `script/labels.json`. The label sheets' other tiles were viewed in phase 4: art, and
-the S3 leftovers.
+26 rows. Metasprite of each label: `script/labels.json`. The label sheets' other tiles were viewed in phase 4: art.
+Phase 8 checked the survey from the other side, by metasprite (`engine.md` §Sprites): only リーチ had been missed.
 
 Phase 6: every row is drawn in English by the build (`tools/draw.py`; the BG art in `draw.REDRAWN`). Kept Japanese under
 D5, since no official English logo exists (web search 2026-12-22): the lettering 爆投ドッチャーズ on the title (B1; its

@@ -19,9 +19,10 @@ S2 title	px	240	work/qa/marker/map_vs.png	one line at the top	0	mid	1
 S2 stage	px	64	work/qa/marker/map_1.png	bottom edge of a stage picture	0	mid	1
 S3 name	px	64	work/qa/marker/stars_1.png	bottom of a portrait	0	mid	1
 S3 prompt	px	240	work/qa/marker/chars_story.png	one line at the bottom	0	mid	1
+S3 reach	px	80	work/qa/marker/stars_full.png	big letters over a portrait, squeezed to fit	0	mid	2
 S4	px	240	work/qa/marker/setup_pad.png	one line at the bottom	0	mid	1
 S5	px	240	work/qa/marker/pass_entry.png	one line under the portraits	0	mid	1
-S6	px	156	work/qa/marker/continue_y.png	left part of the glass box	12	left	2
+S6	px	148	work/qa/marker/continue_y.png	left part of the glass box	20	left	2
 S7	px	224	work/qa/marker/draw.png	4 big sprites of 1 letter	0	mid	1
 S8	px	128	work/qa/marker/won_1.png	2 big letters each side of the winner	0	mid	1
 S9	px	176	work/qa/marker/gameover.png	3 big sprites of 1 letter	0	mid	1
