@@ -19,4 +19,8 @@ One line each: the reference file it belongs in, then the fact.
 - emulator-qa.md §Debug tool: a warp restarts the scene, so it hides anything loaded once and reused: 8 profile pages looked right by warp, garbage from the 2nd on in the unwarped attract loop. After an engine change, also run the game's own flow (attract mode idle, story with auto-win).
 - pipeline.md §Marker: when the text is tile pages, identical filler lines dedupe to almost nothing, so a full-width marker build says nothing about tile room; pack a rough English draft and count the tiles too.
 - platform-snes.md: metasprite readers with long addressing (`LDA $C0xxxx,x`) need no free space in their bank: copy the bank to the expanded ROM and patch the bank bytes.
+- translation.md §Batch design: `batches.py` assumes JP/EN hold no raw newline (batch TSVs break) and rewrites JSON with `indent=1`; for a one-line-per-entry JSON adapt `docs()` (escape on load) and `write_doc` (replace only `en`).
+- translation.md §Review: `batches.py pairs` shows `work/tl/bNNN.out.tsv` over the script's English, so after `fix` the reviewer reads the old lines; update the out file or drop it first.
+- graphics.md §Lettering: old text drawn on a diagonal-striped plate: repaint each pixel with the commonest colour of its diagonal, with the letters grown by 3 px (artists add glows). Symmetric screens: copy what the text hid from the mirror column.
+- emulator-qa.md §Debug tool: blinking text changes phase between builds, so a scene's proof frame can miss it in the English build although the scene is fine; shoot several frames before calling it a bug.
 - graphics.md §Edit: widening a sprite label can make it peek in at the screen edge where the game parks it off-screen; check the scene before it appears.

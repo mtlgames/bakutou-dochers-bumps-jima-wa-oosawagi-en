@@ -121,3 +121,33 @@ def test_labels_read_back_from_the_new_metasprites(rom, marker):
                     cell = art[sheet][(word & 0xFF) + (now & 0x1FF) + q % 2 + q // 2 * 16]
                     got |= {(x + q % 2 * 8 + i % 8, y + q // 2 * 8 + i // 8): v for i, v in enumerate(cell) if v}
             assert got == {(left + i % w, top + i // w): v for i, v in enumerate(px) if v}, e["id"]
+
+
+def test_redrawn_bg_art_changes_only_its_own_place(rom):
+    """The English art, tiles reused: the picture the map names is the old one plus the drawing, nothing else."""
+    def shown(sheet, tilemap):
+        art = pages.tiles(sheet, 4)
+        words = [int.from_bytes(tilemap[i:i + 2], "little") for i in range(0, len(tilemap), 2)]
+        return draw.pixels([pages.flip(art[w & 0x3FF], w) for w in words])
+    area = {"B1-1": (60, 112, 208, 142), "B3-1": (110, 62, 146, 162), "B4-1": (82, 56, 174, 72),
+            "B5-1": (103, 118, 152, 141)}
+    assert area.keys() == draw.REDRAWN.keys()
+    for e in pages.script("labels"):
+        if e["id"] not in area:
+            continue
+        tiles, tilemap = int(e["tiles"], 16), int(e["map"], 16)
+        new = draw.redraw(rom, e)
+        old = shown(lzss.decompress(rom, tiles)[0], lzss.decompress(rom, tilemap)[0])
+        now = shown(new[tiles], new[tilemap])
+        assert now == old | draw.REDRAWN[e["id"]](old, e["en"])
+        changed = [p for p in old if old[p] != now[p]]
+        x0, y0, x1, y1 = area[e["id"]]
+        assert changed and all(x0 <= x < x1 and y0 <= y < y1 for x, y in changed), e["id"]
+
+
+def test_the_glass_keeps_no_trace_of_the_old_letters(rom):
+    e = next(e for e in pages.script("labels") if e["id"] == "S6-1")
+    art = pages.tiles(lzss.decompress(rom, int(e["tiles"], 16))[0], 4)
+    box = draw.boxes()["S6"]
+    _, _, w, _, px = draw.picture(rom, e, 0, art, [" ", " "], box)
+    assert not {px[y * w + x] for y in range(8, 54) for x in range(11, 172)} & draw.GLASS_TEXT

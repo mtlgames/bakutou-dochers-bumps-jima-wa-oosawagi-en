@@ -4,7 +4,8 @@ P1	px	80	work/qa/marker/title.png	title menu; the code recolours cells 11-20 of 
 P2	px	240	work/qa/marker/title_mouse.png	warnings in place of the menu	8	mid	1
 P3	px	144	work/qa/marker/rules_1.png	inside the rope frame	56	mid	4
 P4	px	200	work/qa/marker/profile_2.png	inside the green panel	28	left	4
-P5	px	116	work/qa/marker/setup.png	inside the lower heading plate; the upper one takes 124	70	mid	1
+P5 top	px	124	work/qa/marker/setup.png	inside the upper heading plate	66	mid	1
+P5	px	116	work/qa/marker/setup.png	inside the lower heading plate	70	mid	1
 P6	px	60	work/qa/marker/continue_y.png	right end of the glass box	180	mid	1
 P7 stage	px	240	work/qa/marker/clear_yatta.png	above the picture	8	mid	1
 P7 cheer	px	240	work/qa/marker/clear_ningen.png	below the picture	8	mid	1

@@ -16,3 +16,4 @@ D1-D8 come from the owner's standing answers in the harness prompt.
 | D6 | 2026-12-22 | Specs and plans | need approval, pre-approved | Pre-approved: go through every checkpoint without asking. |
 | D7 | 2026-12-22 | Release | publish, stop at zip | Stop at a built and verified zip; never run `gh release create` or change the repo's visibility. |
 | D8 | 2026-12-22 | Review agent | claude, codex, opencode, antigravity | `antigravity:gemini-4-neon-high` through the skill's `review_agent.py`. The harness prompt's setting wins over this row. |
+| D9 | 2026-12-22 | Logo, applying D5 (the agent's call, the user was not asked) | redraw all, keep the lettering only, keep all | No official English title found, so 爆投ドッチャーズ stays; the ribbon subtitle is English on the title screen; the dim logo wallpaper (B2) stays. |

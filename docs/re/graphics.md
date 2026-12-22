@@ -54,4 +54,8 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 | S10 | Podium flag, 4 wave frames | $35 | 04E2AA | BPS (the company's logo, dark on blue): English already | seen |
 
 26 rows. Metasprite of each label: `script/labels.json`. The label sheets' other tiles were viewed in phase 4: art, and
-the S3 leftovers. Kept Japanese: none (D5 allows the logo only if it has no official English version; decide B1/B2 in phase 6).
+the S3 leftovers.
+
+Phase 6: every row is drawn in English by the build (`tools/draw.py`; the BG art in `draw.REDRAWN`). Kept Japanese under
+D5, since no official English logo exists (web search 2026-12-22): the lettering 爆投ドッチャーズ on the title (B1; its
+ribbon is English, "Bumps Island Uproar!") and the whole dim wallpaper B2.

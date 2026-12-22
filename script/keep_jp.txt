@@ -1,0 +1,2 @@
+# id reason: Japanese that stays (docs/decisions.md)
+B2-1 D5: no official English logo exists, so the logo lettering stays Japanese, here as dim wallpaper

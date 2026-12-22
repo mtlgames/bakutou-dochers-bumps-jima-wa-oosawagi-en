@@ -19,6 +19,7 @@ import lzss  # noqa: E402
 import pages  # noqa: E402
 
 FONT = ROOT / "fonts" / "Jersey10-Regular.ttf"
+DISPLAY = ROOT / "fonts" / "TitanOne-Regular.ttf"  # big letters and the redrawn BG art, smoothed with the art's colours
 NATIVE = 56 / 3  # px size at which one font pixel is one screen pixel; only whole multiples stay sharp
 BASELINE = 12  # row of a 16-px line: capitals take rows 2-11, descenders 12-13, the outline 1 more each way
 PLAIN, HIGH = 0x2000, 0x2400  # map attributes: priority + palette 0 or 1
@@ -30,7 +31,9 @@ PAGE_ROOM = {0x03F54A: 512, 0x0B8BB6: 512, 0x0BE21B: 512}
 LABEL_ROOM = {0x026E71: 256}
 # Label group -> (body, outline) colour indices of its sheet's palette
 COLOURS = {"S1": (15, 13), "S2 title": (1, 8), "S2 stage": (1, 8), "S3 name": (4, 2), "S3 prompt": (4, 2), "S4": (6, 8),
-           "S5": (4, 6), "S6": (9, 12), "S7": (8, 10), "S8": (3, 8), "S9": (8, 10)}
+           "S5": (4, 6), "S6": (9, 12)}
+GOLD = {"levels": [(235, 8), (185, 7), (135, 6), (85, 9)], "extrude": [(1, 1, 10), (2, 2, 10)], "edges": [11]}
+GLASS_TEXT = {9, 10, 11, 12, 13}  # the colours of the Japanese on the continue box; the glass behind it has none of them
 TORTURE = "P11-20"  # in the marker build this page shows every character of the font instead
 BIG = ("S7", "S8", "S9")  # big letters: one sprite each, or left and right of the winner
 NAME_BASES =0x2A550  # the 8 character names' tile bases, in character order (S3-1 to S3-8)
@@ -38,7 +41,8 @@ NAME_BASES =0x2A550  # the 8 character names' tile bases, in character order (S3
 # wider now, so they wait 24 px farther out: the distance, and the x of the 4 records.
 NAME_PARK = {0x2A33D: 0xC8, 0x2A530: 0x110, 0x2A538: 0x180, 0x2A540: 0x110, 0x2A548: 0x180}
 RECORDS = range(0x2A000, 0x2F000)  # object records in the scene code: x, y, tile base, metasprite index * 2
-# BG art: id -> (rectangle to repaint, background, body, outline). `None` = no marker, needs a redraw by hand.
+# BG art in the marker build (the English: REDRAWN): id -> (rectangle to repaint, background, body, outline).
+# `None` = no marker.
 BG_ART = {"B1-1": ((64, 118, 128, 16), 8, 13, 2), "B2-1": None, "B3-1": ((114, 66, 28, 92), 5, 11, 1),
           "B4-1": ((82, 57, 92, 14), 9, 12, 10), "B5-1": ((102, 114, 52, 28), 14, 9, 10)}
 
@@ -75,6 +79,31 @@ def ink(text, scale=1):
         return 0 <= x < w and 0 <= y < h and body[y * w + x]
     return w, h, bytes(1 if body[y * w + x] else 2 if on(x - 1, y) or on(x + 1, y) or on(x, y - 1) or on(x, y + 1) else 0
                        for y in range(h) for x in range(w))
+
+
+def lettering(text, w, h):
+    """(width, {(x, y): coverage 1-255}) of a line in the display font: its ink h px tall and at most w px wide."""
+    face = ImageFont.truetype(str(DISPLAY), 400)
+    left, top, right, bottom = face.getbbox(text)
+    im = Image.new("L", (right - left, bottom - top))
+    ImageDraw.Draw(im).text((-left, -top), text, font=face, fill=255)
+    w = min(w, round(im.width * h / im.height))
+    return w, {(i % w, i // w): v for i, v in enumerate(im.resize((w, h), Image.Resampling.BOX).getdata()) if v}
+
+
+def shaded(coverage, levels, extrude=(), edges=()):
+    """{(x, y): colour}: the first level (least coverage, colour) a pixel reaches, then copies of the body behind it at
+    (dx, dy, colour), then one outline pixel per colour in `edges`, from the inside out."""
+    out = {p: next(c for least, c in levels if v >= least) for p, v in coverage.items() if v >= levels[-1][0]}
+    body = list(out)
+    for dx, dy, colour in extrude:
+        for x, y in body:
+            out.setdefault((x + dx, y + dy), colour)
+    for colour in edges:
+        for x, y in list(out):
+            for p in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                out.setdefault(p, colour)
+    return out
 
 
 @lru_cache(maxsize=None)
@@ -252,41 +281,53 @@ def picture(rom, e, k, art, lines, box):
     parts = pages.pieces(rom, index)
     left, top = min(p[1] for p in parts), min(p[3] for p in parts)
     w0, h0, original, _ = pages.label(rom, art, index, base)
-    g, (body, edge) = group(e), COLOURS[group(e)]
-    if g == "S6":  # the text sits on the box's glass, which phase 6 repaints by hand
+    g = group(e)
+    if g in BIG:  # big letters: one a picture, or half the word left and half right of the winner
+        w, h = -(-w0 // 16) * 16, h0
+        px, half = bytearray(w * h), len(lines[0]) // 2
+        words = [(lines[0][:half], 0, 64), (lines[0][half:], 160, 64)] if g == "S8" else [(lines[0][k:k + 1], 0, w0)]
+        for text, x, room in words:
+            if g == "S8":  # bands of four colours, as in the original
+                tw, cover = lettering(text, room - 6, 38)
+                art = {(i, j): (3, 4, 5, 6)[(2 * i + j) // 12 % 4] if v == 3 else v
+                       for (i, j), v in shaded(cover, [(110, 3)], edges=[2, 1]).items()}
+            else:
+                tw, cover = lettering(text, room - 8, 48)
+                art = shaded(cover, **GOLD)
+            y0 = (h - (38 if g == "S8" else 50)) // 2
+            for (i, j), v in art.items():
+                px[(y0 + j) * w + x + (room - tw) // 2 + i] = v
+        return left, top, w, h, bytes(px)
+    body, edge = COLOURS[g]
+    if g == "S6":  # the text sits on glass with stripes at 45 degrees: they go on across the old letters and their glow
         w, h, px = w0, h0, bytearray(original)
-        for y in range(16, 50):
-            px[y * w + box["x"]:y * w + box["x"] + box["w"]] = bytes([8]) * box["w"]
+        glass = [(x, y) for y in range(8, 54) for x in range(11, 172)]
+        letters = {p for p in glass if original[p[1] * w + p[0]] in GLASS_TEXT}
+        letters |= {(x + i, y + j) for x, y in letters for i in range(-3, 4) for j in range(-3, 4)}
+        stripes = {}
+        for x, y in glass:
+            if (x, y) not in letters:
+                stripes.setdefault(x + y, Counter())[original[y * w + x]] += 1
+        for x, y in letters.intersection(glass):
+            px[y * w + x] = stripes[x + y].most_common(1)[0][0]
         x0, tops = box["x"], [16, 33]
-        big = 1
     elif g == "S1":  # a wooden sign: its two ends, 8 px each, round a plain board
         w, h, px = box["w"] + 16, h0, bytearray()
         for y in range(h):
             row = original[y * w0:(y + 1) * w0].strip(b"\0")
             px += row[:8] + bytes([4 if y in (0, 15) else 6]) * (w - 16) + row[-8:]
-        x0, tops, big, left = 8, [0], 1, -w // 2
-    elif g in BIG:  # big letters, one picture per object, or left and right of the winner
-        w, h, px, big = -(-w0 // 16) * 16, h0, None, 3
-        px = bytearray(w * h)
-        x0, tops = 0, [(h - 48) // 2]
+        x0, tops, left = 8, [0], -w // 2
     else:
         w = -(-max(width(line) for line in lines) // 16) * 16
         w = max(w, box["w"]) if len(e["sprites"]) == 1 and g in ("S2 stage", "S3 name") else w
-        h, px, big = h0, bytearray(w * h0), 1
+        h, px = h0, bytearray(w * h0)
         x0, tops, left = 0, [0], left + (w0 - w) // 2
-    if g in ("S7", "S9"):
-        texts = [(lines[0][k:k + 1], 0, w)]
-    elif g == "S8":
-        texts = [(lines[0][:2], 0, 64), (lines[0][2:4], 152, 64)]
-    else:
-        room = {"S6": box["w"], "S1": w - 16}.get(g, w)
-        texts = [(line, x0, room) for line in lines]
-    for n, (text, x, room) in enumerate(texts):
-        tw, th, bits = ink(text, big)
-        if tw > room or (g not in BIG and tw > box["w"]):
+    room = {"S6": box["w"], "S1": w - 16}.get(g, w)
+    for text, y0 in zip(lines, tops, strict=True):
+        tw, _, bits = ink(text)
+        if tw > min(room, box["w"]):
             raise ValueError(f"{e['id']}: {tw} px in a box of {min(room, box['w'])}: {text!r}")
-        x += 0 if box["align"] == "left" else (room - tw) // 2
-        y0 = tops[n if g == "S6" else 0]
+        x = x0 + (0 if box["align"] == "left" else (room - tw) // 2)
         for i, v in enumerate(bits):
             y = y0 + i // tw
             if v and y < h:
@@ -388,9 +429,108 @@ def label_edits(rom, marker):
 
 # ---- BG art
 
+def around(x, y, eight=False):
+    return [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and (eight or not (i and j))]
+
+
+def patches(points):
+    """Groups of touching pixels, corners included."""
+    left = set(points)
+    while left:
+        todo, found = [left.pop()], set()
+        while todo:
+            p = todo.pop()
+            found.add(p)
+            todo += (near := left.intersection(around(*p, eight=True)))
+            left -= near
+        yield found
+
+
+def ribbon(old, text):
+    """B1: the yellow ribbon under the logo. Erase the black letters and their soft edges, not the logo that hangs over
+    the ribbon (down to row 117; only the top of one letter, at x 116-134, starts above that); the new line follows the
+    ribbon's curve."""
+    area = [(x, y) for y in range(112, 137) for x in range(60, 208)]
+    new = {(x, y): 8 for x, y in area if old[x, y] in (12, 13) and (y > 117 or y > 115 and 116 <= x <= 134)}
+    now = old | new
+    for patch in patches(p for p in area if now[p] != 8):
+        if len(patch) < 30:
+            new |= dict.fromkeys(patch, 8)
+    w, cover = lettering(text, 140, 15)
+    for (x, y), v in shaded(cover, [(140, 13), (90, 5), (45, 6)]).items():
+        x += 133 - w // 2
+        new[x, y + 116 + round(5.5 * ((x - 132) / 72) ** 2)] = v
+    return new
+
+
+def star_heading(old, text):
+    """B3: letters from top to bottom between the portraits. The two portrait columns are the same picture 112 px apart,
+    so what the old heading hid on the right of one column still shows on the right of the other."""
+    new = {(x, y): old[x + (112 if x < 128 else -112), y] for y in range(62, 162) for x in range(110, 146)}
+    for n, letter in enumerate(text):
+        w, cover = lettering(letter, 26, 19)
+        art = shaded(cover, [(110, 11)], extrude=[(0, 1, 12), (0, 2, 3)], edges=[5])
+        new |= {(128 - w // 2 + x, 67 + 23 * n + y): v for (x, y), v in art.items()}
+    return new
+
+
+def plate(old, text):
+    """B4: the flat plate over the password."""
+    w, _, bits = ink(text)
+    new = {(x, y): 9 for y in range(57, 71) for x in range(82, 174)}
+    return new | {(128 - w // 2 + i % w, 56 + i // w): 12 if v == 1 else 10 for i, v in enumerate(bits) if v}
+
+
+def podium(old, text):
+    """B5: gold letters on the red cloth."""
+    new = {(x, y): 14 for y in range(118, 141) for x in range(103, 152)}
+    w, _, bits = ink(text)
+    tall = {(i % w, 2 * (i // w) + k): 255 for i, v in enumerate(bits) if v == 1 for k in (0, 1)}
+    art = shaded(tall, [(255, 9)], extrude=[(0, 1, 10)])
+    return new | {(128 - w // 2 + x, 116 + y): v for (x, y), v in art.items()}
+
+
+REDRAWN = {"B1-1": ribbon, "B3-1": star_heading, "B4-1": plate, "B5-1": podium}
+
+
+def pixels(cells):
+    """{(x, y): colour} of a 32-cell-wide picture."""
+    return {(c % 32 * 8 + i % 8, c // 32 * 8 + i // 8): v for c, cell in enumerate(cells) for i, v in enumerate(cell)}
+
+
+def redraw(rom, e):
+    """{block: data} of one BG picture in English. New tiles take the numbers the old ones no longer need."""
+    tiles_at, map_at = int(e["tiles"], 16), int(e["map"], 16)
+    art, tilemap = pages.tiles(lzss.decompress(rom, tiles_at)[0], 4), bytearray(lzss.decompress(rom, map_at)[0])
+    words = [int.from_bytes(tilemap[i:i + 2], "little") for i in range(0, len(tilemap), 2)]
+    cells = [bytearray(pages.flip(art[w & 0x3FF], w)) for w in words]
+    old, touched = pixels(cells), set()
+    for (x, y), v in REDRAWN[e["id"]](old, e["en"]).items():
+        if old[x, y] != v:
+            c = y // 8 * 32 + x // 8
+            cells[c][y % 8 * 8 + x % 8] = v
+            touched.add(c)
+    stay = {w & 0x3FF for c, w in enumerate(words) if c not in touched}
+    free = sorted({words[c] & 0x3FF for c in touched} - stay)
+    known = {}
+    for c in sorted(touched):
+        cell = bytes(cells[c])
+        if cell not in known:
+            if free:
+                art[number := free.pop(0)] = cell
+            else:
+                number = len(art)
+                art.append(cell)
+            known[cell] = number
+        tilemap[c * 2:c * 2 + 2] = (words[c] & 0x3C00 | known[cell]).to_bytes(2, "little")
+    return {tiles_at: pages.untiles(art, 4), map_at: bytes(tilemap)}
+
+
 def art_edits(rom, marker):
     out, table = {}, boxes()
     for e in script("labels"):
+        if not marker and e["en"] and e["id"] in REDRAWN:
+            out |= redraw(rom, e)
         spec = BG_ART.get(e["id"])
         if not spec or not marker:
             continue
