@@ -2,16 +2,17 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Phase:** 2. Debug tool (not started; most of it exists). Phase 1 done 2026-12-22.
+- **Phase:** 3. Identity build (not started). Phase 2 done 2026-12-22.
 - **Done:** recon in `docs/re/`. The game has **no text strings**: everything is LZSS tile sheets + tilemaps, or sprite
-  labels. 26 Japanese elements surveyed with their blocks (`docs/re/graphics.md`). Main-state variable `$7E0001` warps
-  to any scene (`docs/re/engine.md`), proven with `tools/debug/state.lua` from a title savestate.
-- **Next (phase 2):** turn `state.lua` into `tools/debug/warp.lua` + `scenes.tsv` for a cold boot, one scene per row of
-  `graphics.md` (each character's profile, each stage clear line, special endings P8/P9, title warnings P2, multitap
-  warning S4, スペース stage, PLAYER 1-4/COM). Poke the guessed variables in `engine.md` to reach them. The "string viewer"
-  equals stepping each scene's page index. There are no saves (passwords only), so no `--sav-cases`.
-- **Check while there:** dark kana tiles in S3, the flag letters in S10, exact wording of S2 and S4.
+  labels. 26 Japanese elements surveyed with their blocks (`docs/re/graphics.md`), all now seen in the emulator.
+  `tools/debug/warp.lua` reaches 80 named scenes from a cold boot (`tools/debug/scenes.tsv`), every page, line and label
+  of the survey among them; that also stands in for a string viewer. `WIN=1` played the whole story to おしまい. No
+  saves in this game (passwords only), so no `--sav-cases`.
+- **Next (phase 3):** an LZSS packer for `tools/lzss.py`. Rebuilt ROM must equal the original with no edits: keep a
+  block's original bytes when its unpacked data is unchanged, and test pack -> unpack on all 227 blocks. New or grown
+  blocks go to banks $D0-$DF (plan in `engine.md`, "Header and free space").
 - **Open bugs:** none.
 - **Not verified:** keyboard input in the Mesen window (the desktop was in use, and the test needs focus). Scripted input
-  works. ROM hash not compared with No-Intro. Four ROM gaps assumed to be sound data and the boot logo.
+  works. ROM hash not compared with No-Intro. Four ROM gaps assumed to be sound data and the boot logo. The purple title
+  (second power-on code) changes nothing else that was found.
 - **Waiting on the user:** nothing.

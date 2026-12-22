@@ -17,7 +17,8 @@ marked (T).
 
 - `$7E0001` (16-bit) is the main state. The loop at `$80:85D7` dispatches through a table at `$80:84F5`: 56 entries
   ($00-$37) of 4 bytes, handler in the first word (bank $80). **verified** (T, and by poking it)
-- Writing a state number to `$7E0001` on the title screen goes to that scene. Tool: `tools/debug/state.lua`.
+- Writing a state number to `$7E0001` on the title screen goes to that scene. `tools/debug/state.lua` does it raw, from
+  a savestate; `tools/debug/warp.lua` does it by scene name.
   Each state below was poked and shot in the emulator (**verified**). The loader raises the state by one to an idle
   state while the scene's objects run, so poke the loader ($23), never the idle state ($24).
 
@@ -42,11 +43,25 @@ marked (T).
 | $2E | story prologue, scrolling | `$82:E445` |
 | $33 | game over (おわり) | `$82:E6CF` |
 | $35 | podium (優勝) | `$82:E8F6` |
-| $37 | battle, STAGE n-n | `$82:8250` |
+| $0D | battle, STAGE n-n; in battle mode it stops at state $31, the arena picker (up/down) | `$82:8250` |
 
-- Poked from the title, some scenes use default data (all players クック, stage 1). Known variables:
-  `$7E3800` stage (0-5), `$7E3850` round (0-3), `$01D8` byte offset of the stage record at `$CE:0000`, `$7E2022` and
-  `$7E2024` character numbers. **guess** (read from the code, not poked yet): test in phase 2.
+- **Warp by name from a cold boot:** `tools/debug/warp.lua` (scene list and proofs: `tools/debug/scenes.tsv`). Poke only
+  once the title menu waits for a button (`$82:C3EE` runs); earlier, the next scene comes up with half its tiles.
+- Scene variables, 16-bit, all **verified** by poking them (names as in `warp.lua`):
+  - `$7E3800` stage 0-5, `$7E3850` round 0-3, `$7EA004` title choice (0 story, 1 password, 2 battle), `$7EA002` human
+    players, `$7EA012` wins needed, `$7EA014` continues (BCD), `$7E3852` winner 0-3, `$7EA016`+2n stars of player n.
+  - `$7E3802`+2n character of player n: 0 クック, 1 パンジー, 2 コンタ, 3 モギィ, 4 ルーサー, 5 カケル, 6 キョウコ, 7 ベイブ.
+  - `$0014` flags: 1 space stage open (button sequence `$82:C72B` on the title), 4 second quest (L+R held on pad 1 at
+    power-on: red title, stage records from +$1B0, "true champion" ending), 8 purple title (pad 1 = $C440, pad 2 =
+    $3030 held at power-on; no other effect found, not traced further).
+  - `$000E` bit $40: the password is typed in, else shown; bit $80: characters can be chosen.
+- Page index inside a scene, in the scene task's direct page: rules `+$16`, profiles `+$10`, special ending `+$24`,
+  credits and prologue `+$12` (next page to load; even and odd pages go to the two halves of the BG3 map). **verified**
+- Stage-clear cheer line: drawn at random (`$82:D7FE`), offsets into the page at `$82:D9A7`; `$82:D82D` and `$82:D87A`
+  reject some per character and stage (nothing about a next stage after stages 5 and 6). **verified**
+- Letting player 1 win: write 0 to `$7E3852` and state $0F during a battle (`WIN=1`). The whole story ran this way from
+  the prologue to おしまい. **verified**
+- `$01D8` = byte offset of the stage record at `$CE:0000` during a battle load; elsewhere it is scratch.
 - `$82:8D74` loads a scene's object list (Y = list in bank $80, 16-byte records from `$80:8B8B` on). Objects are $30-byte
   tasks from `$0500`: +0 active flag ($80), +1 handler (24-bit). **verified** (read, consistent with every scene)
 

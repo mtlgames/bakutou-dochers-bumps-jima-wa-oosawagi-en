@@ -7,7 +7,8 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 - Build:    `python -X utf8 build.py`        -> build/dochers_en.sfc (checks the dump against `rom.sha1` first)
 - Check:    `python -X utf8 tools/check.py`  (tests + lint; the pre-commit hook runs this)
 - Smoke:    `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/smoke --route tools/routes/boot.txt --smoke`
-- Warp:     `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='NAME'" --frames 900 --sheet` (phase 2; scenes: `tools/debug/scenes.tsv`; never ask the user to play to a scene)
+- Warp:     `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='NAME'" --frames N` (scenes and their N: `tools/debug/scenes.tsv`, the warp itself happens at frame 959; `--var WIN=1` wins battles; never ask the user to play to a scene)
+- Scenes:   the phase 2 check in `docs/status.json` shoots all 80 into `work/states/NAME.png` + `.mss` (110 s). A few scenes: pass a TSV with only their lines. After a break: add `--resume`
 - Release:  `python -X utf8 tools/release.py --version X.Y` (phase 9; patch + verify; never publish without the user)
 - Clean:    `python -X utf8 tools/clean.py` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
 

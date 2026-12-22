@@ -38,6 +38,18 @@ def test_survey_names_real_blocks(rom):
         assert named and named <= blocks, rid
 
 
+def test_every_survey_row_has_a_warp_scene():
+    rows = re.findall(r"^\| ([PBS]\d+) \|", (ROOT / "docs/re/graphics.md").read_text(encoding="utf-8"), re.M)
+    group, shown = [], set()
+    for line in (ROOT / "tools/debug/scenes.tsv").read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            group = re.findall(r"\b[PBS]\d+\b", line)
+        else:
+            assert len(line.split("\t")) == 3, line
+            shown.update(group)
+    assert set(rows) <= shown
+
+
 def test_state_table(rom):
     handlers = [word(rom, 0x84F5 + i * 4) for i in range(56)]
     assert all(0x8500 <= h < 0x8B00 for h in handlers)
