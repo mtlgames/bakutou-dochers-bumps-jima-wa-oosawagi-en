@@ -1,0 +1,123 @@
+"""The marker build: every string lands in its box, and what the game will read back is what was drawn."""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import build  # noqa: E402
+import draw  # noqa: E402
+import lzss  # noqa: E402
+import pages  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not build.SRC.is_file(), reason="ROM absent")
+BOX = {"w": 100, "x": 20, "align": "mid", "lines": 1}
+
+
+@pytest.fixture(scope="module")
+def rom():
+    return build.SRC.read_bytes()
+
+
+@pytest.fixture(scope="module")
+def marker(rom):
+    return draw.edits(rom, marker=True), build.build(marker=True)
+
+
+def drawn(cells):
+    return "".join("#" if v else " " for c, _ in cells for v in c)
+
+
+def test_font_has_every_character_of_a_line():
+    for c in map(chr, range(0x21, 0x7F)):
+        w, h, px = draw.ink(c)
+        assert 1 in px, c
+        # The 16-px line holds the whole glyph and its outline ($ and ` lose one outline pixel, at the top).
+        assert c in "$`" or 1 not in px[:w] + px[-w:], c
+    with pytest.raises(ValueError, match="not in the font"):
+        draw.ink("\u30fb")
+
+
+def test_a_line_wider_than_its_box_is_an_error():
+    full = draw.fill("[x]", BOX["w"])
+    draw.line_cells(full, BOX, draw.PLAIN)
+    with pytest.raises(ValueError, match="box of 100"):
+        draw.line_cells(full + "MM", BOX, draw.PLAIN)
+
+
+def test_highlighted_words_get_their_own_cells():
+    cells = draw.line_cells("Hold [h]L[/h] and [h]R[/h]", BOX | {"w": 200}, draw.PLAIN)
+    attrs = [a for c, a in cells[:32] if any(c)]
+    runs = [a for i, a in enumerate(attrs) if not i or attrs[i - 1] != a]
+    assert runs == [draw.PLAIN, draw.HIGH, draw.PLAIN, draw.HIGH]
+
+
+def test_every_string_has_a_box():
+    boxes = draw.boxes()
+    groups = {draw.group(e) for e in draw.strings()} - {"keep"}
+    assert groups == boxes.keys()
+
+
+def test_pages_in_the_rom_are_the_drawn_ones(rom, marker):
+    (blocks, profiles, _, _), out = marker
+    refs, moved = lzss.refs(rom), {}
+    for off in blocks:
+        lo, bank = refs[off][0]
+        moved[off] = lzss.decompress(out, (out[bank] & 0x3F) << 16 | out[lo] | out[lo + 1] << 8)[0]
+    assert moved == blocks
+    for sheet, (maps, _) in pages.SHEETS.items():
+        for m in maps:
+            want = pages.compose(lzss.decompress(rom, sheet)[0], lzss.decompress(rom, m)[0])
+            draw.draw_page(rom, m, want, True)
+            if sheet == draw.PROFILES:
+                got = [c for n in range(8) for c in pages.compose(profiles[n], moved[m][n * 512:n * 512 + 512])]
+            else:
+                got = pages.compose(moved[sheet], moved[m])
+            assert drawn(got) == drawn(want), hex(m)
+            assert len(moved[m]) == len(lzss.decompress(rom, m)[0])
+
+
+def test_profile_hook_names_one_sheet_per_character(marker):
+    (_, profiles, _, _), out = marker
+    for n, sheet in enumerate(profiles):
+        at = build.EXTRA + 0x8000 + 0x1000 * n
+        assert out[at:at + len(sheet)] == sheet
+    assert len(sheet).to_bytes(2, "little") in out[build.EXTRA + 0x40:build.EXTRA + 0x80]  # the size the swap copies
+
+
+def test_sheets_that_grew_are_loaded_whole(rom, marker):
+    """Every load of an edited block copies all of it (the continue box's load is 256 bytes too long in the original)."""
+    (blocks, _, _, _), out = marker
+    for m in lzss.CALL.finditer(rom[:0x30000]):
+        block = (rom[m.start(2)] & 0x3F) << 16 | int.from_bytes(m[1], "little")
+        size = build.SIZE.search(out, m.end(), m.end() + 0x40)
+        if block in blocks and size:
+            assert int.from_bytes(size[1], "little") >= len(blocks[block]), hex(block)
+
+
+def test_labels_read_back_from_the_new_metasprites(rom, marker):
+    (blocks, _, sprites, words), out = marker
+    copy = out[build.SPRITES:build.SPRITES + 0x10000]
+    table = draw.boxes()
+    labels = [e for e in pages.script("labels") if e.get("sprites") and draw.group(e) not in ("keep", "S6")]
+    art = {s: pages.tiles(blocks[s], 4) for s in {int(e["tiles"], 16) for e in labels}}
+    before = {s: pages.tiles(lzss.decompress(rom, s)[0], 4) for s in art}
+    for e in labels:
+        sheet = int(e["tiles"], 16)
+        original = before[sheet]
+        for k, (index, base) in enumerate(e["sprites"]):
+            left, top, w, h, px = draw.picture(rom, e, k, original, draw.english(e, table[draw.group(e)], True),
+                                               table[draw.group(e)])
+            record = bytes.fromhex(base)[::-1] + (int(index, 16) * 2).to_bytes(2, "little")
+            at = [a for a in words if rom[a:a + 4] == record]
+            if draw.group(e) == "S3 name":
+                at = [draw.NAME_BASES + 2 * int(e["id"][-1]) - 2]
+            now = int.from_bytes(out[at[0]:at[0] + 2], "little") if at else int(base, 16)
+            parts = pages.pieces(copy, int(index, 16))
+            got = {}
+            for word, x, _, y, _ in parts:
+                for q in range(4):
+                    cell = art[sheet][(word & 0xFF) + (now & 0x1FF) + q % 2 + q // 2 * 16]
+                    got |= {(x + q % 2 * 8 + i % 8, y + q // 2 * 8 + i // 8): v for i, v in enumerate(cell) if v}
+            assert got == {(left + i % w, top + i // w): v for i, v in enumerate(px) if v}, e["id"]

@@ -1,0 +1,31 @@
+# Text boxes: read by tools/draw.py (drawing, fit check) and by the skill's boxes.py (width gate).
+# group	wrap (px = draw.py checks the fit)	width in px, outline included	shot of the marker build	note	x of the box on the screen or picture	align	lines
+P1	px	80	work/qa/marker/title.png	title menu; the code recolours cells 11-20 of the picked line ($82:C53C)	88	mid	1
+P2	px	240	work/qa/marker/title_mouse.png	warnings in place of the menu	8	mid	1
+P3	px	144	work/qa/marker/rules_1.png	inside the rope frame	56	mid	4
+P4	px	200	work/qa/marker/profile_2.png	inside the green panel	28	left	4
+P5	px	116	work/qa/marker/setup.png	inside the lower heading plate; the upper one takes 124	70	mid	1
+P6	px	60	work/qa/marker/continue_y.png	right end of the glass box	180	mid	1
+P7 stage	px	240	work/qa/marker/clear_yatta.png	above the picture	8	mid	1
+P7 cheer	px	240	work/qa/marker/clear_ningen.png	below the picture	8	mid	1
+P8	px	240	work/qa/marker/secret_1.png	3 lines, then the next-page arrow	8	mid	3
+P9	px	240	work/qa/marker/champion.png	no arrow	8	mid	2
+P10	px	144	work/qa/marker/credits_1.png	left of the walking characters	4	mid	1
+P10 end	px	240	work/qa/marker/credits_5.png	32-px letters	8	mid	1
+P11	px	240	work/qa/marker/prologue_3.png	scrolling text	8	left	12
+S1	px	96	work/qa/marker/island.png	inside the sign, which grows with it	0	mid	1
+S2 title	px	240	work/qa/marker/map_vs.png	one line at the top	0	mid	1
+S2 stage	px	64	work/qa/marker/map_1.png	bottom edge of a stage picture	0	mid	1
+S3 name	px	64	work/qa/marker/stars_1.png	bottom of a portrait	0	mid	1
+S3 prompt	px	240	work/qa/marker/chars_story.png	one line at the bottom	0	mid	1
+S4	px	240	work/qa/marker/setup_pad.png	one line at the bottom	0	mid	1
+S5	px	240	work/qa/marker/pass_entry.png	one line under the portraits	0	mid	1
+S6	px	156	work/qa/marker/continue_y.png	left part of the glass box	12	left	2
+S7	px	224	work/qa/marker/draw.png	4 big sprites of 1 letter	0	mid	1
+S8	px	128	work/qa/marker/won_1.png	2 big letters each side of the winner	0	mid	1
+S9	px	176	work/qa/marker/gameover.png	3 big sprites of 1 letter	0	mid	1
+B1	px	128	work/qa/marker/title.png	ribbon under the logo	0	mid	1
+B2	px	128	work/qa/marker/gameover.png	the logo as wallpaper: no box of its own, no marker	0	mid	1
+B3	px	28	work/qa/marker/stars_1.png	vertical heading between the portraits, one letter a line	0	mid	5
+B4	px	92	work/qa/marker/password.png	heading plate	0	mid	1
+B5	px	52	work/qa/marker/podium.png	podium front	0	mid	1

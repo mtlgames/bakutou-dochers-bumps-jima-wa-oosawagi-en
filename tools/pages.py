@@ -70,8 +70,9 @@ def compose(sheet, tilemap):
     return [(flip(art[w & 0x3FF], w), w & ATTR) for w in words]
 
 
-def pack(pages, keep):
-    """Cells of every page that shares a sheet -> (sheet, [maps]), each tile stored once. keep = {number: cell}."""
+def pack(pages, keep, room=1024):
+    """Cells of every page that shares a sheet -> (sheet, [maps]), each tile stored once. keep = {number: cell}.
+    room = tiles the sheet may hold; a map can't name more than 1,024."""
     art, known = dict(keep), {}
     for n, cell in sorted(keep.items(), reverse=True):  # a repeated tile gets its lowest number
         for bits in (FLIP_X | FLIP_Y, FLIP_Y, FLIP_X, 0):
@@ -83,8 +84,8 @@ def pack(pages, keep):
             if cell not in known:
                 while free in art:
                     free += 1
-                if free > 0x3FF:
-                    raise ValueError("more than 1,024 different tiles")
+                if free >= room:
+                    raise ValueError(f"more than {room} different tiles")
                 art[free] = cell
                 for bits in (FLIP_X | FLIP_Y, FLIP_Y, FLIP_X, 0):
                     known.setdefault(flip(cell, bits), free | bits)

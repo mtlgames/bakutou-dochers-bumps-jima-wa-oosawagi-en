@@ -31,8 +31,8 @@ The full list of both is `graphics.md`.
   `$82:B526` is the profiles' palette table. The prologue ends at page 4 when the scroll reaches $190 (`$82:E4D8`).
 - Code writes some tile numbers itself: the CREDITS digits on the continue screen (sheet `0BE21B`, tiles $20-$39). They
   keep their numbers (`pages.SHEETS`).
-- Reveal effect: some scenes only change palette bits row by row (`$82:C53C` recolours the picked menu line; its row
-  table is `$82:C90F`), so a moved menu line needs that table changed too.
+- `$82:C53C` recolours the picked title menu line: 10 cells from column 11, map offsets in the table `$82:C90F`. So a
+  menu line has 80 px (x 88-167); wider needs that table and the count at `$82:C54E` changed.
 
 ## What this means for later phases
 
@@ -42,6 +42,7 @@ The full list of both is `graphics.md`.
   from the renders (`tools/pages.py render`), checked by a blind second read. The roundtrip test is on tiles and maps.
 - Phase 5: draw English offline in a proportional font, one sheet + map per scene, deduplicated by the build. No VWF
   code is needed in the game. The limits are the sheet's VRAM room and the page's line count, not bytes.
+  How it is built: `tools/draw.py` (docstrings), boxes in `script/boxes.tsv`, code changes in `engine.md` §English build.
 - `jp_left.py` and `textcover.py` cannot see any of this. The gates have to be image-based: every row of `graphics.md`
   English in a cold-boot shot.
 

@@ -5,6 +5,7 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 ## Commands (run from repo root)
 - Fresh clone: `git config core.hooksPath tools/hooks`; `python -X utf8 tools/skill.py fetch_emu.py mesen --version qa-3`; same with `asar`; copy `tools/emu-config/mesen-settings.json` to `tools/mesen/settings.json`
 - Build:    `python -X utf8 build.py`        -> build/dochers_en.sfc (checks the dump against `rom.sha1` first)
+- Marker:   `python -X utf8 build.py --marker` -> build/dochers_marker.sfc (every string shows its id at full box width)
 - Check:    `python -X utf8 tools/check.py`  (tests + lint; the pre-commit hook runs this)
 - Smoke:    `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/smoke --route tools/routes/boot.txt --smoke`
 - Warp:     `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='NAME'" --frames N` (scenes and their N: `tools/debug/scenes.tsv`, the warp itself happens at frame 959; `--var WIN=1` wins battles; never ask the user to play to a scene)
@@ -14,7 +15,7 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 
 ## Paths
 - Original ROM: `rom/Bakutou Dochers - Bumps-jima wa Oosawagi (Japan).sfc` (1 MiB HiROM/FastROM, no SRAM, no copier header; gitignored; SHA-1 in `rom.sha1`, checked by `tools/check_rom.py`). Emulator: this repo's own copy in `tools/mesen/` (MesenCE qa-3), assembler `tools/asar/` (v1.91); both gitignored, version and URL in their `SOURCE.txt`; settings in `tools/emu-config/`. Savestates: `work/states/`. Proof shots: `work/qa/shots/`; `docs/screenshots/` holds only the 4 project-page images.
-- Text (all of it pictures): `script/pages.json` (BG pages), `script/labels.json` (sprite and BG-art labels); format in `docs/re/text.md`, codec and `render OUT` in `tools/pages.py`. Glossary: `glossary.md`. RE notes index: `docs/re/README.md`. Fonts and their licences: `docs/fonts.md`.
+- Text (all of it pictures): `script/pages.json` (BG pages), `script/labels.json` (sprite and BG-art labels), `script/boxes.tsv` (box widths); English goes in `en`, `tools/draw.py` draws it; format in `docs/re/text.md`, codec and `render OUT` in `tools/pages.py`. Glossary: `glossary.md`. RE notes index: `docs/re/README.md`. Fonts and their licences: `docs/fonts.md`.
 
 ## Rulings
 - Edit source files (.py .lua .asm .tbl .json) only with the file-edit tool; scripts here read and analyse, never `.replace()` and write back.

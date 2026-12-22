@@ -24,7 +24,7 @@ def test_every_block_repacks_identical(rom):
 
 
 def test_build_without_edits_is_the_original(rom):
-    assert build.build() == rom
+    assert build.rebuild(rom, {}) == rom
 
 
 def test_edited_block_moves_with_its_pointers(rom):

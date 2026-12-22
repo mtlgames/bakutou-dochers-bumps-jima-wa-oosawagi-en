@@ -91,6 +91,27 @@ marked (T).
 - `$82:8A10` turns the list into OAM. Metasprite table at `$C0:7002`: 16-bit pointers into bank $C0. Each metasprite: a
   count byte, then 6 bytes a piece: u16 tile/attributes, x, x flipped, y, y flipped (signed bytes). **verified** (T:
   over 900 consecutive entries chain exactly)
-- English labels wider than the Japanese need new metasprites; the pointers are 16-bit, so new ones must fit bank $C0
-  or the reader (`$82:8A36`-`$82:8A95`) must be hooked.
+- Object records in the scene code: x, y, tile/attribute base, metasprite index * 2 (8 bytes). The 8 names share
+  metasprite $3F8 and take their base from the table `$82:A550` (character order); the 6 stage names share $3F7, one
+  record each at `$82:AA89`. **verified** (T: labels read back through the new ones)
+- On the character select the names wait 200 px to the right and jump back when chosen (`$82:A33C`, SBC #$00C8).
 - Animal sprites are raw 4bpp in `$C3-$CA` (no text in them: all four sheets viewed).
+
+## English build: code and layout changes (`build.py`)
+
+All **verified** in the marker build (every scene of `scenes.tsv`, the attract loop unwarped, tests in `test_draw.py`).
+
+- `$D0-$DD` edited blocks; `$DE` two hooks and the 8 profile sheets, unpacked, at `$DE:8000` + $1000 n; `$DF` a copy of
+  `$C0:0000-7FFF` with new metasprites from `$DF:8000`. The reader's 5 `LDA $C0xxxx,x` (`build.SPRITE_READS`) read `$DF`.
+- Profiles: one tile sheet per character (number in `$10` of the scene task); one for all 8 would pass 1,024 tiles in
+  proportional English. The scene loads its sheet once and then runs all characters, so there are two hooks: the load
+  (`$82:B0F0` -> `$DE:0000`) and the 120 black frames before the next character (`$82:B37C` -> `$DE:0040`).
+- One copy to VRAM in the next vblank, any scene (`$80:D131`): `$7E2870` VRAM address, `$7E2873` source (24-bit),
+  `$7E2876` size, then bit 2 of `$0010`.
+- Rules: BG3 tiles moved from VRAM $3000 to $5000 (`$82:AC1B` $210C value, `$82:AD56`).
+- Sizes at the load sites follow the new sheet lengths (`build.set_sizes`).
+
+VRAM room, from dumps of 34 scenes: 1,024 tiles for the rules, profiles, stage clear + special endings, credits and
+prologue sheets; 512 for title, battle setup and continue; 512 for sprite sheets, 256 for match won (`draw.PAGE_ROOM`,
+`draw.LABEL_ROOM`; the build stops when a sheet passes them). A rough English draft took 348 (rules), 521 (stage clear +
+endings), 485 (credits) and 520 (prologue) tiles.

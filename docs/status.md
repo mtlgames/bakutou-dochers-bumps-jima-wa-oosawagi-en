@@ -2,23 +2,24 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Phase:** 5. Engine spike and marker build (not started). Phase 4 done 2026-12-22.
+- **Phase:** 6. Translate (not started). Phase 5 done 2026-12-22.
 - **Done:** recon in `docs/re/`. The game has **no text strings**: everything is LZSS tile sheets + tilemaps, or sprite
   labels (`docs/re/graphics.md`, 26 rows).
   `tools/debug/warp.lua` reaches 80 named scenes from a cold boot (`tools/debug/scenes.tsv`); that also stands in for a
   string viewer. No saves in this game (passwords only), so no `--sav-cases`.
-  `build.py` repacks all 227 blocks byte-identical; `build.rebuild(rom, {block: new data})` moves edited blocks to
-  $D0-$DF with their pointers.
-  `script/pages.json` (BG pages, by map row) and `script/labels.json` (sprite labels by metasprite, BG art) hold every
-  Japanese line; tests prove that no drawn page row is missing. `tools/pages.py`: `compose` (sheet + map -> cells) and
-  `pack` (cells of all pages on a sheet -> sheet + maps, reserved tiles kept).
-- **Next (phase 5):** pick the font (open licence, with outline, in the page art's 3 colours; `docs/fonts.md`), draw page
-  lines offline into cells, `pages.pack` them, pass them to `build.rebuild`; marker build with every id; then
-  `docs/boxes.tsv`: lines per window from the table in `docs/re/text.md`, widths measured in shots.
-- **Watch for:** `rebuild` changes a block's pointer only. A tile sheet that grows also needs the DMA size immediate at
-  its load site changed (`tools/re/loads.py` lists them), and must not reach the next thing in VRAM. English sprite
-  labels need new metasprites in bank $C0 (`docs/re/engine.md` §Sprites). The names S3-1 to S3-8 share one metasprite
-  (3F8), the stages S2-3 to S2-8 another (3F7): only the tile base differs, so each has 4 x 2 tiles.
+  Engine and marker build: `build.py --marker` shows every id at full box width. Font Jersey 10 (`docs/fonts.md`),
+  drawing in `tools/draw.py`, measured boxes in `script/boxes.tsv`, code changes in `docs/re/engine.md` §English build.
+- **Next (phase 6):** fill the glossary (names, ドッチー, ドッチャー, stage names), then `en` in `script/pages.json` and
+  `script/labels.json`: `\n` = line break, `[h]...[/h]` = highlight; empty = the Japanese art stays. The build stops on a
+  line that is too wide, too many lines, a character the font lacks, or a full tile sheet. The script is about 110 short
+  strings: one batch. `tools/batches.py` is not set up yet (`status.json` phase 6 check needs it or its equivalent).
+- **By hand in phase 6 (graphics):** `draw.art_edits` draws BG art only in the marker build, so B3 (star table heading),
+  B4 (password heading) and B5 (podium banner) need their English drawn; B1/B2 (logo) per D5. S6 (continue box): the
+  text area is a flat blue patch now, repaint the glass stripes. S7, S8, S9 (draw, match won, game over): `picture` puts
+  one plain 3x letter in each sprite (S8: 2 letters each side); the originals are shaded, and S9 has 3 sprites.
+- **Watch for:** widths are about 7 px a character: 240 px = 32 characters, profile lines (200 px) 27, rules (144 px) 19,
+  title menu 80 px, battle setup headings 116 px (about 15 characters). A label marked `"box": "keep"` is English
+  already. Password messages (S5) blink, so a shot may miss them.
 - **Open bugs:** none.
 - **Not verified:** keyboard input in the Mesen window (the desktop was in use, and the test needs focus). Scripted input
   works. ROM hash not compared with No-Intro. Four ROM gaps assumed to be sound data and the boot logo. The purple title

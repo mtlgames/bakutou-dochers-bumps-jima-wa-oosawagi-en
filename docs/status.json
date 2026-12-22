@@ -35,8 +35,8 @@
     {
       "phase": 5,
       "name": "Engine spike and marker build",
-      "check": "python -X utf8 \"$SKILL/scripts/boxes.py\" <args>",
-      "passes": false
+      "check": "python -X utf8 build.py --marker && python -X utf8 -m pytest -q tests/test_draw.py && python -X utf8 tools/skill.py emu.py build/dochers_marker.sfc --out work/qa/smoke_marker --route tools/routes/boot.txt --smoke && python -X utf8 tools/draw.py text work/text.tsv && python -X utf8 tools/skill.py boxes.py work/text.tsv script/boxes.tsv",
+      "passes": true
     },
     {
       "phase": 6,
