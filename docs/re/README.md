@@ -12,4 +12,9 @@ Addresses are for the dump in `rom.sha1` unless a note says otherwise.
 
 | File | Covers | State |
 |---|---|---|
-| <text.md> | <encoding, control codes, pointer tables> | <verified / partly guessed> |
+| `text.md` | No strings: text is tile sheets + maps, or sprites; page windows; what that changes in phases 3-8 | verified |
+| `engine.md` | ROM map, free space, main states (warp), LZSS, loaders, metasprites | verified, guesses marked |
+| `graphics.md` | Survey of all 26 Japanese elements with their blocks | verified, some rows static only |
+
+Tools: `tools/lzss.py scan --out work/blocks`; `tools/re/loads.py > work/loads.txt`, then `tools/re/screens.py work/screens`
+composes every screen offline; `tools/re/dis.py ADDR COUNT`; `tools/debug/state.lua` jumps to a main state.

@@ -4,4 +4,8 @@ One line each: the reference file it belongs in, then the fact.
 
 - setup.md: `emu.py --selfcheck` fails at its default frame 900 when the title comes up later (here: about frame 900-1000); shoot a cold boot first, then pass `--frames`.
 - setup.md: the template's `.gitignore` ignores `tools/emu-config/` although setup tells you to commit it; add `!tools/emu-config/`.
+- pipeline.md §Recon: a game can have no strings at all (every page is a deduplicated tile sheet + map). Tell: the BG3 map writer is a plain MVN. Then compose each screen offline from the loader call sites: it shows all text at once, before any warp exists.
+- pipeline.md §Recon: a brute-force LZSS scan of 1 MiB in Python ran past 2 minutes, 0.5 s when seeded from the decompressor's call sites and chained; check that every call site's source is resolved (one was a shared `STA $E0` fed by three branches, 80+ blocks).
+- graphics.md §Survey: look for a main-state byte + dispatch table in phase 1; poking it from a title savestate shot all 18 scenes in 25 s.
+- setup.md: the template's `.gitignore` line `tools/*/` also hides new helper folders such as `tools/re/`; add a `!` line for each.
 - setup.md: `assets/skill.py` can't run a skill script, so `status.json` checks for cmd.exe need the extra `skill.py SCRIPT ARGS` branch (copied here from asameshimae-nyanko-en).
