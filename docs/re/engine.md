@@ -8,8 +8,10 @@ marked (T).
 - HiROM + FastROM (`$FFD5`=$31), size byte `$FFD7`=$0A (1 MiB), no SRAM, no region check seen. **verified** (T)
 - Code: `$80:8000-CFFF` (main, objects), `$82:8000-F000` (scenes), `$8C:8000` (sound driver upload). **verified** (traced)
 - Free space: none proven inside the ROM. Zero runs at bank ends (`$C0:D704-FFB0`, `$CC:D956`, `$CD:7B3A`,
-  `$CE:7EA4`, `$CF:F444`...) are candidates only. **Plan:** expand to 2 MiB (`$FFD7`=$0B) and put every new block in
-  banks `$D0-$DF`; the loader takes any 24-bit source, so a moved block needs only its pointer changed.
+  `$CE:7EA4`, `$CF:F444`...) are candidates only. `build.rebuild(rom, edits)` expands to 2 MiB (`$FFD7`=$0B) and puts
+  every edited block in banks `$D0-$DF`, updating each pointer from `lzss.refs`. **verified** 2026-12-22: all 117
+  blocks with 24-bit pointers moved there and their originals zeroed; the 80 warp scenes were pixel-identical.
+- Stage data (108 blocks, no text) has 16-bit pointers and can't move: `rebuild` raises an error. (T)
 - No earlier English or foreign patch found (web search 2026-12-22). A Japanese manual site and LaunchBox have no
   character names.
 
@@ -69,6 +71,8 @@ marked (T).
 
 - `$82:8F26` unpacks `[$E0]` to `$7F:0000`. Header: u16 unpacked size, u16 packed size; flags LSB first, 1 = literal;
   reference = 12-bit ring position + 4-bit length-3; 4 KB ring at `$7E:F000`, zeroed, starting at $FEE. **verified** (T)
+- The packer was Okumura's LZSS.C with a zeroed ring: `lzss.compress` is a port and repacks all 227 blocks
+  byte-identical. **verified** (T)
 - `tools/lzss.py scan` lists all 227 blocks; packed data is back to back. Its result is the full set the code names:
   immediates before each call plus the pointer tables in `lzss.TABLES`, `STAGES` and `SINGLE`. All 108 callers are in
   bank $82 and each one's source is resolved.

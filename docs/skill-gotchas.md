@@ -12,3 +12,4 @@ One line each: the reference file it belongs in, then the fact.
 - emulator-qa.md §Debug tool: a state byte alone proves too little; `warp.lua` here also checks a page variable or an exec address (`mark`) before SCENE_OK. Worth adding to `warp.lua.template`.
 - emulator-qa.md §Debug tool: a scroller that loads pages into alternating tilemap halves can only be started at an even page; reach odd pages by running longer.
 - setup.md: `assets/skill.py` can't run a skill script, so `status.json` checks for cmd.exe need the extra `skill.py SCRIPT ARGS` branch (copied here from asameshimae-nyanko-en).
+- pipeline.md §Identity: LZSS with a 4 KB ring starting at $FEE is Okumura's LZSS.C; a faithful port of its binary-tree encoder (not plain longest-nearest) matched all 227 blocks on the first try. Then move every block, zero the originals and diff all warp shots: proves the pointer list in one run.
