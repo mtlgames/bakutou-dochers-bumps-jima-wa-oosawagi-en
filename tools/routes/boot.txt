@@ -1,0 +1,6 @@
+# Cold boot to the title screen (up from about frame 900) and past it.
+1100 -
+4 start
+300 -
+4 start
+400 -
