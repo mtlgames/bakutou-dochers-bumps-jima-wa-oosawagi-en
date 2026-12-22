@@ -25,7 +25,7 @@ S6	px	156	work/qa/marker/continue_y.png	left part of the glass box	12	left	2
 S7	px	224	work/qa/marker/draw.png	4 big sprites of 1 letter	0	mid	1
 S8	px	128	work/qa/marker/won_1.png	2 big letters each side of the winner	0	mid	1
 S9	px	176	work/qa/marker/gameover.png	3 big sprites of 1 letter	0	mid	1
-B1	px	128	work/qa/marker/title.png	ribbon under the logo	0	mid	1
+B1	px	140	work/qa/marker/title.png	ribbon under the logo	0	mid	1
 B2	px	128	work/qa/marker/gameover.png	the logo as wallpaper: no box of its own, no marker	0	mid	1
 B3	px	28	work/qa/marker/stars_1.png	vertical heading between the portraits, one letter a line	0	mid	5
 B4	px	92	work/qa/marker/password.png	heading plate	0	mid	1

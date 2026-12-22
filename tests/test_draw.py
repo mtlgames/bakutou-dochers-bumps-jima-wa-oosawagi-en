@@ -123,12 +123,14 @@ def test_labels_read_back_from_the_new_metasprites(rom, marker):
             assert got == {(left + i % w, top + i // w): v for i, v in enumerate(px) if v}, e["id"]
 
 
+def shown(sheet, tilemap):
+    art = pages.tiles(sheet, 4)
+    words = [int.from_bytes(tilemap[i:i + 2], "little") for i in range(0, len(tilemap), 2)]
+    return draw.pixels([pages.flip(art[w & 0x3FF], w) for w in words])
+
+
 def test_redrawn_bg_art_changes_only_its_own_place(rom):
     """The English art, tiles reused: the picture the map names is the old one plus the drawing, nothing else."""
-    def shown(sheet, tilemap):
-        art = pages.tiles(sheet, 4)
-        words = [int.from_bytes(tilemap[i:i + 2], "little") for i in range(0, len(tilemap), 2)]
-        return draw.pixels([pages.flip(art[w & 0x3FF], w) for w in words])
     area = {"B1-1": (60, 112, 208, 142), "B3-1": (110, 62, 146, 162), "B4-1": (82, 56, 174, 72),
             "B5-1": (103, 118, 152, 141)}
     assert area.keys() == draw.REDRAWN.keys()
@@ -143,6 +145,18 @@ def test_redrawn_bg_art_changes_only_its_own_place(rom):
         changed = [p for p in old if old[p] != now[p]]
         x0, y0, x1, y1 = area[e["id"]]
         assert changed and all(x0 <= x < x1 and y0 <= y < y1 for x, y in changed), e["id"]
+
+
+def test_the_ribbon_keeps_no_trace_of_the_old_line(rom):
+    """Below its shaded top edge the emptied ribbon is plain yellow, and the logo above it is whole."""
+    e = next(e for e in pages.script("labels") if e["id"] == "B1-1")
+    old = shown(*(lzss.decompress(rom, int(e[k], 16))[0] for k in ("tiles", "map")))
+    now = old | draw.bare_ribbon(old)
+    assert {now[x, y] for y in range(119, 133) for x in range(70, 198)} == {8}
+    assert {now[x, y] for y in range(121, 133) for x in range(198, 210)} == {8}
+    assert {now[x, 120] for x in range(198, 208)} == {8}
+    for y, tip in (115, range(104, 110)), (116, range(105, 109)), (117, range(106, 108)), (118, ()):  # the logo's ッ
+        assert [x for x in range(100, 112) if now[x, y] in (12, 13)] == list(tip), y
 
 
 def test_the_glass_keeps_no_trace_of_the_old_letters(rom):

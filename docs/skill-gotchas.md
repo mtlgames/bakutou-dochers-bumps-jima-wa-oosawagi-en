@@ -24,3 +24,4 @@ One line each: the reference file it belongs in, then the fact.
 - graphics.md §Lettering: old text drawn on a diagonal-striped plate: repaint each pixel with the commonest colour of its diagonal, with the letters grown by 3 px (artists add glows). Symmetric screens: copy what the text hid from the mirror column.
 - emulator-qa.md §Debug tool: blinking text changes phase between builds, so a scene's proof frame can miss it in the English build although the scene is fine; shoot several frames before calling it a bug.
 - graphics.md §Edit: widening a sprite label can make it peek in at the screen edge where the game parks it off-screen; check the scene before it appears.
+- graphics.md §Lettering: erasing by connected patches misses marks that touch the art around them (a dakuten's soft edge on a border, a handakuten ring on a logo's tip); test that the emptied area is one flat colour, before the English goes on.

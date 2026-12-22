@@ -1,0 +1,2 @@
+- [ ] `P7-0E` - "Oh, I went and won!" - The mid-line period in "Well, look at that. I won!" gives a slightly dry, adult pause that dampens the bright, one-beat cheerfulness of `勝っちゃいましたね！` compared with the rest of the kid-friendly cheer pool - `Look at that, I won!`
+- [x] `P8-14` - highlight tags include the punctuation, the Japanese highlights only the words (waived: a highlighted run starts on an 8-px cell, so punctuation outside the tags would stand off by up to 7 px)

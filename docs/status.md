@@ -12,14 +12,17 @@ Updated at the end of every session. Keep it to what the next session needs; his
   Big letters, title ribbon, star table heading, password plate, podium cloth and the continue box's glass are redrawn
   (`draw.REDRAWN`, `draw.picture`). Kept Japanese: the logo lettering and its wallpaper (D9, `script/keep_jp.txt`).
   Reviewed by antigravity:gemini-4-neon-high: batch review, story pass, art and page sheets; every finding fixed or
-  checked against the original's own layout.
+  checked against the original's own layout. The phase review's findings are fixed too (2026-12-22): no trace of the
+  old line on the title ribbon (tested), the title warnings below the ribbon's tails, a fresh story verdict.
 - **Next (phase 7):** the insert itself is done. Left: `romdiff.py` in the project check (no writes outside the allowed
   ranges; `tools/romdiff.py` is not copied yet), then set the phase's `check` to `tools/check.py`.
 - **Next (phase 8):** all 80 scenes of the English build were shot and looked at in phase 6 (`work/qa/en/`; originals in
   `work/qa/jp/`), and the unwarped attract loop; the formal gate (manifest, chunks, verdicts) is not set up. The story
   mode has not been played through on the English build.
 - **Text edits:** `tools/batches.py fix FILE` (id<TAB>English, `\n` as two characters), then `lint` and `build.py`; a
-  changed string needs a new story verdict (`chapters`, `qa_gate.py init`, verdict in `work/qa/story/verdicts/`).
+  changed string needs a new story review (`chapters`, `qa_gate.py init`, `review_agent.py` on the prompt built like
+  `work/review/story3.prompt.md`, then `qa_gate.py verdict REPORT.md work/qa/story/verdicts/01_whole_game.tsv
+  --polish docs/polish.md`; never write the verdict by hand).
   Highlighted words start on an 8-px cell, so keep punctuation inside `[h]...[/h]`.
 - **Watch for:** password messages (S5) and the marked stage on the map blink, so a shot may miss them. The phase 2 check
   overwrites `work/states/` with shots of the English build.

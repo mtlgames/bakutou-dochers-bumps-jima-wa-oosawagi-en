@@ -43,7 +43,7 @@ NAME_PARK = {0x2A33D: 0xC8, 0x2A530: 0x110, 0x2A538: 0x180, 0x2A540: 0x110, 0x2A
 RECORDS = range(0x2A000, 0x2F000)  # object records in the scene code: x, y, tile base, metasprite index * 2
 # BG art in the marker build (the English: REDRAWN): id -> (rectangle to repaint, background, body, outline).
 # `None` = no marker.
-BG_ART = {"B1-1": ((64, 118, 128, 16), 8, 13, 2), "B2-1": None, "B3-1": ((114, 66, 28, 92), 5, 11, 1),
+BG_ART = {"B1-1": ((63, 118, 140, 16), 8, 13, 2), "B2-1": None, "B3-1": ((114, 66, 28, 92), 5, 11, 1),
           "B4-1": ((82, 57, 92, 14), 9, 12, 10), "B5-1": ((102, 114, 52, 28), 14, 9, 10)}
 
 
@@ -202,8 +202,10 @@ def line_cells(line, box, attr, scale=1):
 
 def line_rows(e, n):
     """Map rows for n lines: the original ones, else from the first one down; the rules are centred in their 8 rows, the
-    special ending ends above the arrow in the 8th of 9."""
+    special ending ends above the arrow in the 8th of 9; the title warnings, wider now, go below the ribbon's tails."""
     rows, g = e["rows"], group(e)
+    if g == "P2":
+        return [rows[0] + 2]
     if n == len(rows) or g == "P10 end":
         return rows[:n]
     start = {"P3": rows[0] // 8 * 8 + 4 - n, "P8": rows[0] // 9 * 9 + 6 - 2 * n}.get(g, rows[0])
@@ -446,17 +448,26 @@ def patches(points):
         yield found
 
 
-def ribbon(old, text):
-    """B1: the yellow ribbon under the logo. Erase the black letters and their soft edges, not the logo that hangs over
-    the ribbon (down to row 117; only the top of one letter, at x 116-134, starts above that); the new line follows the
-    ribbon's curve."""
+def bare_ribbon(old):
+    """B1: what changes when the black letters and their soft edges leave the yellow ribbon. The logo that hangs over
+    it stays (down to row 117; only the top of one letter, at x 116-134, starts above that)."""
     area = [(x, y) for y in range(112, 137) for x in range(60, 208)]
     new = {(x, y): 8 for x, y in area if old[x, y] in (12, 13) and (y > 117 or y > 115 and 116 <= x <= 134)}
+    # Two bits are no patch of their own below: the soft edge of ぎ's last dot touches the ribbon's edge, and the ring
+    # of プ touches the tip of the logo's ッ (x 105-108 in row 116, 106-107 in row 117).
+    new |= {(x, y): 8 for y in range(120, 126) for x in range(200, 207)}
+    new |= dict.fromkeys([(103, 116), (104, 116), (102, 117), (103, 117), (104, 117), (105, 117)], 8)
     now = old | new
     for patch in patches(p for p in area if now[p] != 8):
         if len(patch) < 30:
             new |= dict.fromkeys(patch, 8)
-    w, cover = lettering(text, 140, 15)
+    return new
+
+
+def ribbon(old, text):
+    """B1: the new line follows the curve of the emptied ribbon."""
+    new = bare_ribbon(old)
+    w, cover = lettering(text, boxes()["B1"]["w"], 15)
     for (x, y), v in shaded(cover, [(140, 13), (90, 5), (45, 6)]).items():
         x += 133 - w // 2
         new[x, y + 116 + round(5.5 * ((x - 132) / 72) ** 2)] = v
