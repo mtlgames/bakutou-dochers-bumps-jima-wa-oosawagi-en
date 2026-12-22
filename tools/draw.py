@@ -568,6 +568,7 @@ def art_edits(rom, marker):
     return out
 
 
+@lru_cache(maxsize=None)  # the tests ask twice; nobody changes the result
 def edits(rom, marker=False):
     """Everything build.py writes: blocks, profile sheets, metasprites, tile base words."""
     blocks, profiles = page_edits(rom, marker)

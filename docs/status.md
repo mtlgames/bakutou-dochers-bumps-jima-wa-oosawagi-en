@@ -2,7 +2,7 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Phase:** 7. Insert, fit, check (not started). Phase 6 done 2026-12-22.
+- **Phase:** 8. QA in the emulator (not started). Phase 7 done 2026-12-22.
 - **Done:** recon in `docs/re/`. The game has **no text strings**: everything is LZSS tile sheets + tilemaps, or sprite
   labels (`docs/re/graphics.md`, 26 rows).
   `tools/debug/warp.lua` reaches 80 named scenes from a cold boot (`tools/debug/scenes.tsv`); that also stands in for a
@@ -14,9 +14,11 @@ Updated at the end of every session. Keep it to what the next session needs; his
   Reviewed by antigravity:gemini-4-neon-high: batch review, story pass, art and page sheets; every finding fixed or
   checked against the original's own layout. The phase review's findings are fixed too (2026-12-22): no trace of the
   old line on the title ribbon (tested), the title warnings below the ribbon's tails, a fresh story verdict.
-- **Next (phase 7):** the insert itself is done. Left: `romdiff.py` in the project check (no writes outside the allowed
-  ranges; `tools/romdiff.py` is not copied yet), then set the phase's `check` to `tools/check.py`.
-- **Next (phase 8):** all 80 scenes of the English build were shot and looked at in phase 6 (`work/qa/en/`; originals in
+  Phase 7: the build logs every write; `tests/test_writes.py` checks the English and marker builds with
+  `tools/romdiff.py` (nothing outside the allowed ranges, no unlogged or doubled write, every pointer on its block, no
+  other code naming a moved block, nothing jumping into the hook). `tests/test_draw.py` now reads back both builds too.
+- **Next (phase 8):** write `docs/polish.md`'s open line (`P7-0E`) into the script or waive it first: a text change needs a
+  new story review. Then: all 80 scenes of the English build were shot and looked at in phase 6 (`work/qa/en/`; originals in
   `work/qa/jp/`), and the unwarped attract loop; the formal gate (manifest, chunks, verdicts) is not set up. The story
   mode has not been played through on the English build.
 - **Text edits:** `tools/batches.py fix FILE` (id<TAB>English, `\n` as two characters), then `lint` and `build.py`; a

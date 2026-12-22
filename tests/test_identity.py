@@ -24,6 +24,11 @@ def test_every_block_repacks_identical(rom):
 
 
 def test_build_without_edits_is_the_original(rom):
+    out = bytearray(rom)
+    for off, _, data in lzss.scan(rom):
+        packed = lzss.compress(data)
+        out[off:off + len(packed)] = packed
+    assert out == rom
     assert build.rebuild(rom, {}) == rom
 
 

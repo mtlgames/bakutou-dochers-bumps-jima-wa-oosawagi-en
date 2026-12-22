@@ -1,21 +1,24 @@
-"""One-command check (pre-commit hook): every test in tests/, then batches check (or lint once phase 6 passes)."""
+"""One-command check (pre-commit hook): every test in tests/, and batches check (or lint once phase 6 passes). The test
+files run side by side."""
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-steps = []
-if (ROOT / "tests").is_dir():
-    steps.append([sys.executable, "-X", "utf8", "-m", "pytest", "-q", "tests"])
-if (ROOT / "script").is_dir() and (ROOT / "tools" / "batches.py").is_file():
-    status = ROOT / "docs" / "status.json"
-    p6 = False
-    if status.is_file():
-        phases = json.loads(status.read_text(encoding="utf-8")).get("phases", [])
-        p6 = any(p.get("phase") == 6 and p.get("passes") for p in phases)
-    steps.append([sys.executable, "-X", "utf8", "tools/batches.py", "lint" if p6 else "check"])
-for cmd in steps:
-    if subprocess.run(cmd, cwd=ROOT).returncode:
-        sys.exit(f"check failed: {' '.join(cmd[3:])}")
+PY = [sys.executable, "-X", "utf8"]
+phases = json.loads((ROOT / "docs" / "status.json").read_text(encoding="utf-8"))["phases"]
+p6 = any(p["phase"] == 6 and p["passes"] for p in phases)
+steps = [[*PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(t.relative_to(ROOT))]
+         for t in sorted((ROOT / "tests").glob("test_*.py"))]
+steps.append([*PY, "tools/batches.py", "lint" if p6 else "check"])
+runs = [subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for cmd in steps]
+failed = []
+for cmd, run in zip(steps, runs):
+    sys.stdout.buffer.write(run.communicate()[0])
+    sys.stdout.flush()
+    if run.returncode:
+        failed.append(" ".join(cmd[3:]))
+if failed:
+    sys.exit(f"check failed: {'; '.join(failed)}")
 print("check ok")

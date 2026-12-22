@@ -1,6 +1,6 @@
-"""Build build/dochers_en.sfc from the clean dump: unpack every LZSS block, draw the English in, repack, write the blocks
-and their pointers back, then add the few code changes the English needs. With no English in script/ the output is the
-original ROM.
+"""Build build/dochers_en.sfc from the clean dump: unpack the LZSS blocks that hold text, draw the English in, repack them
+into the new banks, point the game at them, then add the few code changes the English needs. With no English in script/
+the output is the original ROM.
 
     python -X utf8 build.py             the English build
     python -X utf8 build.py --marker    build/dochers_marker.sfc: every string shows its id at the full width of its box
@@ -24,31 +24,38 @@ SIZE = re.compile(rb"\xa9(..)\x8f\x58\x28\x7e", re.S)  # LDA #bytes : STA $7E285
 EXTRA, SPRITES = 0x1E0000, 0x1F0000  # bank $DE: profile sheets and their hook; bank $DF: copy of bank $C0 + metasprites
 SPRITE_READS = (0x28A39, 0x28A3E, 0x28A49, 0x28A6B, 0x28A85)  # bank bytes of the metasprite reader's LDA $C0xxxx,x
 RULES = 0x0C0C0D  # its tiles move from VRAM $3000 to $5000, where there is room for 1,024
+WRITES = []  # (offset, bytes, writer) of the last build(): tests/test_writes.py compares the ROM with it
+
+
+def put(out, at, data, by):
+    """The one way to change the ROM (but for the checksum)."""
+    if at + len(data) > len(out):
+        raise ValueError(f"{by}: {at:06X} + {len(data):X} is past the end of the ROM")
+    WRITES.append((at, bytes(data), by))
+    out[at:at + len(data)] = data
 
 
 def rebuild(rom: bytes, edits: dict[int, bytes]) -> bytes:
-    """Repack every block. A block in `edits` (block offset -> new unpacked data) goes to the new banks $D0-$DD."""
+    """Pack every block in `edits` (block offset -> new unpacked data) into the new banks $D0-$DD. The others stay as they
+    are: repacking gives the same bytes (tests/test_identity.py)."""
     out, sites = bytearray(rom), lzss.refs(rom)
-    blocks = {off: data for off, _, data in lzss.scan(rom)}
-    if edits.keys() - blocks.keys():
-        raise ValueError(f"not a block: {[hex(o) for o in edits.keys() - blocks.keys()]}")
+    if strange := edits.keys() - {off for off, _, _ in lzss.scan(rom)}:
+        raise ValueError(f"not a block: {[hex(o) for o in strange]}")
     if edits:
-        out += bytes(0x100000)
-        out[0xFFD7] = 0x0B  # 2 MiB
+        out += b"\xff" * 0x100000
+        put(out, 0xFFD7, b"\x0B", "ROM size: 2 MiB")
     free = 0x100000
-    for off, data in blocks.items():
-        packed, at = lzss.compress(edits.get(off, data)), off
-        if off in edits:
-            if any(bank is None for _, bank in sites.get(off, [(0, None)])):
-                raise ValueError(f"block {off:06X} has no 24-bit pointer, it can't move")
-            at, free = free, free + len(packed)
-            if free > EXTRA:
-                raise ValueError("banks $D0-$DD are full")
-        out[at:at + len(packed)] = packed
-        for lo, bank in sites.get(off, []):
-            out[lo:lo + 2] = (at & 0xFFFF).to_bytes(2, "little")
-            if bank is not None:
-                out[bank] = 0xC0 | at >> 16
+    for off, data in sorted(edits.items()):
+        packed = lzss.compress(data)
+        if any(bank is None for _, bank in sites.get(off, [(0, None)])):
+            raise ValueError(f"block {off:06X} has no 24-bit pointer, it can't move")
+        at, free = free, free + len(packed)
+        if free > EXTRA:
+            raise ValueError("banks $D0-$DD are full")
+        put(out, at, packed, f"block {off:06X}")
+        for lo, bank in sites[off]:
+            put(out, lo, (at & 0xFFFF).to_bytes(2, "little"), f"pointer to block {off:06X}")
+            put(out, bank, bytes([0xC0 | at >> 16]), f"bank of block {off:06X}")
     return snes_checksum(out)[0]
 
 
@@ -56,7 +63,7 @@ def patch(out, at, old, new):
     """Overwrite code, but only if the bytes there are the ones expected."""
     if out[at:at + len(old)] != old or len(old) != len(new):
         raise ValueError(f"{at:06X}: {out[at:at + len(old)].hex()} is not {old.hex()}")
-    out[at:at + len(new)] = new
+    put(out, at, new, "code")
 
 
 def set_sizes(rom, out, edits):
@@ -64,9 +71,11 @@ def set_sizes(rom, out, edits):
     calls = [m for m in lzss.CALL.finditer(rom[:0x30000])]
     for m, after in zip(calls, [*calls[1:], None]):
         block = (rom[m.start(2)] & 0x3F) << 16 | int.from_bytes(m[1], "little")
-        size = SIZE.search(rom, m.end(), min(m.end() + 0x40, after.start() if after else len(rom)))
-        if size and block in edits and len(edits[block]) != len(lzss.decompress(rom, block)[0]):
-            out[size.start(1):size.end(1)] = len(edits[block]).to_bytes(2, "little")
+        if block in edits and len(edits[block]) != len(lzss.decompress(rom, block)[0]):
+            size = SIZE.search(rom, m.end(), min(m.end() + 0x40, after.start() if after else len(rom)))
+            if not size:
+                raise ValueError(f"block {block:06X} has a new size, but its load at {m.start():06X} names none")
+            put(out, size.start(1), len(edits[block]).to_bytes(2, "little"), f"size of block {block:06X}")
 
 
 def add_profiles(out, sheets):
@@ -76,8 +85,7 @@ def add_profiles(out, sheets):
     if size > 0x1000:
         raise ValueError("a profile sheet passes 256 tiles")
     for n, sheet in enumerate(sheets):
-        at = EXTRA + 0x8000 + n * 0x1000
-        out[at:at + size] = sheet
+        put(out, EXTRA + 0x8000 + n * 0x1000, sheet, f"profile sheet {n}")
     source = ["C230",                 # REP #$30
               "A510 EB 0A0A0A0A",     # LDA $10 : XBA : ASL A x4    the character's number * $1000
               "090080"]               # ORA #$8000
@@ -93,21 +101,19 @@ def add_profiles(out, sheets):
             "A97800 8508",            # LDA #$0078 : STA $08      the replaced code: frames to wait
             "28 6B"]                  # PLP : RTL
     for at, code in ((0, load), (0x40, swap)):
-        code = bytes.fromhex("".join(code))
-        out[EXTRA + at:EXTRA + at + len(code)] = code
+        put(out, EXTRA + at, bytes.fromhex("".join(code)), "profile hook")
     patch(out, 0x2B0F0, bytes.fromhex("22268F82"), bytes.fromhex("220000DE"))
     patch(out, 0x2B37C, bytes.fromhex("A978008508"), bytes.fromhex("224000DEEA"))
 
 
 def add_sprites(rom, out, sprites):
     """The metasprite reader gets its own copy of bank $C0, with the new metasprites in the code's place."""
-    out[SPRITES:SPRITES + 0x8000] = rom[:0x8000]
-    at = SPRITES + 0x8000
+    copy = bytearray(rom[:0x8000])
     for index, data in sprites.items():
-        entry = SPRITES + draw.pages.METASPRITES + index * 2
-        out[entry:entry + 2] = (at & 0xFFFF).to_bytes(2, "little")
-        out[at:at + len(data)] = data
-        at += len(data)
+        entry = draw.pages.METASPRITES + index * 2
+        copy[entry:entry + 2] = len(copy).to_bytes(2, "little")
+        copy += data
+    put(out, SPRITES, copy, "metasprites")
     for bank in SPRITE_READS:
         patch(out, bank, b"\xC0", b"\xDF")
 
@@ -115,6 +121,7 @@ def add_sprites(rom, out, sprites):
 def build(marker=False) -> bytes:
     check()
     rom = SRC.read_bytes()
+    WRITES.clear()
     edits, profiles, sprites, words = draw.edits(rom, marker)
     out = bytearray(rebuild(rom, edits))
     if not edits:
@@ -128,7 +135,7 @@ def build(marker=False) -> bytes:
     if sprites:
         add_sprites(rom, out, sprites)
     for at, word in words.items():
-        out[at:at + 2] = word
+        put(out, at, word, "tile base or x of a label")
     return snes_checksum(out)[0]
 
 

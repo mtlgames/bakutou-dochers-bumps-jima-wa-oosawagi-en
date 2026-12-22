@@ -25,6 +25,7 @@ SINGLE = (0x2878B, 2, 1, 0x0F)  # LDA #$7B2B at $82:878A, before a shared STA $E
 RING, MAX_LEN, START = 4096, 18, 0xFEE
 
 
+@lru_cache(maxsize=None)
 def decompress(rom, off):
     """Return (data, end offset); raises ValueError when the bytes are not a block."""
     size = rom[off] | rom[off + 1] << 8

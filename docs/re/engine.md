@@ -110,6 +110,8 @@ All **verified** in the marker build (every scene of `scenes.tsv`, the attract l
   `$7E2876` size, then bit 2 of `$0010`.
 - Rules: BG3 tiles moved from VRAM $3000 to $5000 (`$82:AC1B` $210C value, `$82:AD56`).
 - Sizes at the load sites follow the new sheet lengths (`build.set_sizes`).
+- Every change goes through `build.put()`, which logs it. `tests/test_writes.py` holds the list of ROM ranges that may change
+  and fails on any other; unused bytes of `$D0-$DF` are $FF. A write in a new place: add its range and the reason there.
 
 VRAM room, from dumps of 34 scenes: 1,024 tiles for the rules, profiles, stage clear + special endings, credits and
 prologue sheets; 512 for title, battle setup and continue; 512 for sprite sheets, 256 for match won (`draw.PAGE_ROOM`,

@@ -1,4 +1,4 @@
-"""The marker build: every string lands in its box, and what the game will read back is what was drawn."""
+"""The English and marker builds: every string lands in its box, and what the game will read back is what was drawn."""
 import sys
 from pathlib import Path
 
@@ -20,9 +20,15 @@ def rom():
     return build.SRC.read_bytes()
 
 
+@pytest.fixture(scope="module", params=[False, True], ids=["english", "marker"])
+def flag(request):
+    """False: the English build, True: the marker build."""
+    return request.param
+
+
 @pytest.fixture(scope="module")
-def marker(rom):
-    return draw.edits(rom, marker=True), build.build(marker=True)
+def built(rom, flag):
+    return draw.edits(rom, flag), build.build(flag)
 
 
 def drawn(cells):
@@ -59,8 +65,8 @@ def test_every_string_has_a_box():
     assert groups == boxes.keys()
 
 
-def test_pages_in_the_rom_are_the_drawn_ones(rom, marker):
-    (blocks, profiles, _, _), out = marker
+def test_pages_in_the_rom_are_the_drawn_ones(rom, flag, built):
+    (blocks, profiles, _, _), out = built
     refs, moved = lzss.refs(rom), {}
     for off in blocks:
         lo, bank = refs[off][0]
@@ -69,7 +75,7 @@ def test_pages_in_the_rom_are_the_drawn_ones(rom, marker):
     for sheet, (maps, _) in pages.SHEETS.items():
         for m in maps:
             want = pages.compose(lzss.decompress(rom, sheet)[0], lzss.decompress(rom, m)[0])
-            draw.draw_page(rom, m, want, True)
+            draw.draw_page(rom, m, want, flag)
             if sheet == draw.PROFILES:
                 got = [c for n in range(8) for c in pages.compose(profiles[n], moved[m][n * 512:n * 512 + 512])]
             else:
@@ -78,26 +84,26 @@ def test_pages_in_the_rom_are_the_drawn_ones(rom, marker):
             assert len(moved[m]) == len(lzss.decompress(rom, m)[0])
 
 
-def test_profile_hook_names_one_sheet_per_character(marker):
-    (_, profiles, _, _), out = marker
+def test_profile_hook_names_one_sheet_per_character(built):
+    (_, profiles, _, _), out = built
     for n, sheet in enumerate(profiles):
         at = build.EXTRA + 0x8000 + 0x1000 * n
         assert out[at:at + len(sheet)] == sheet
     assert len(sheet).to_bytes(2, "little") in out[build.EXTRA + 0x40:build.EXTRA + 0x80]  # the size the swap copies
 
 
-def test_sheets_that_grew_are_loaded_whole(rom, marker):
-    """Every load of an edited block copies all of it (the continue box's load is 256 bytes too long in the original)."""
-    (blocks, _, _, _), out = marker
+def test_sheets_that_grew_are_loaded_whole(rom, built):
+    """No load of an edited block leaves a drawn tile behind (some originals copy a little less or more than the sheet)."""
+    (blocks, _, _, _), out = built
     for m in lzss.CALL.finditer(rom[:0x30000]):
         block = (rom[m.start(2)] & 0x3F) << 16 | int.from_bytes(m[1], "little")
         size = build.SIZE.search(out, m.end(), m.end() + 0x40)
         if block in blocks and size:
-            assert int.from_bytes(size[1], "little") >= len(blocks[block]), hex(block)
+            assert not any(blocks[block][int.from_bytes(size[1], "little"):]), hex(block)
 
 
-def test_labels_read_back_from_the_new_metasprites(rom, marker):
-    (blocks, _, sprites, words), out = marker
+def test_labels_read_back_from_the_new_metasprites(rom, flag, built):
+    (blocks, _, sprites, words), out = built
     copy = out[build.SPRITES:build.SPRITES + 0x10000]
     table = draw.boxes()
     labels = [e for e in pages.script("labels") if e.get("sprites") and draw.group(e) not in ("keep", "S6")]
@@ -107,7 +113,7 @@ def test_labels_read_back_from_the_new_metasprites(rom, marker):
         sheet = int(e["tiles"], 16)
         original = before[sheet]
         for k, (index, base) in enumerate(e["sprites"]):
-            left, top, w, h, px = draw.picture(rom, e, k, original, draw.english(e, table[draw.group(e)], True),
+            left, top, w, h, px = draw.picture(rom, e, k, original, draw.english(e, table[draw.group(e)], flag),
                                                table[draw.group(e)])
             record = bytes.fromhex(base)[::-1] + (int(index, 16) * 2).to_bytes(2, "little")
             at = [a for a in words if rom[a:a + 4] == record]
