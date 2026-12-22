@@ -52,7 +52,7 @@ marked (T).
 - Scene variables, 16-bit, all **verified** by poking them (names as in `warp.lua`):
   - `$7E3800` stage 0-5, `$7E3850` round 0-3, `$7EA004` title choice (0 story, 1 password, 2 battle), `$7EA002` human
     players, `$7EA012` wins needed, `$7EA014` continues (BCD), `$7E3852` winner 0-3, `$7EA016`+2n stars of player n.
-  - `$7E3802`+2n character of player n: 0 クック, 1 パンジー, 2 コンタ, 3 モギィ, 4 ルーサー, 5 カケル, 6 キョウコ, 7 ベイブ.
+  - `$7E3802`+2n character of player n: 0 クック, 1 バンジー, 2 コンタ, 3 モギィ, 4 ルーサー, 5 カケル, 6 キョウコ, 7 ベイブ.
   - `$0014` flags: 1 space stage open (button sequence `$82:C72B` on the title), 4 second quest (L+R held on pad 1 at
     power-on: red title, stage records from +$1B0, "true champion" ending), 8 purple title (pad 1 = $C440, pad 2 =
     $3030 held at power-on; no other effect found, not traced further).

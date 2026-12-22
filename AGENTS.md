@@ -14,7 +14,7 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 
 ## Paths
 - Original ROM: `rom/Bakutou Dochers - Bumps-jima wa Oosawagi (Japan).sfc` (1 MiB HiROM/FastROM, no SRAM, no copier header; gitignored; SHA-1 in `rom.sha1`, checked by `tools/check_rom.py`). Emulator: this repo's own copy in `tools/mesen/` (MesenCE qa-3), assembler `tools/asar/` (v1.91); both gitignored, version and URL in their `SOURCE.txt`; settings in `tools/emu-config/`. Savestates: `work/states/`. Proof shots: `work/qa/shots/`; `docs/screenshots/` holds only the 4 project-page images.
-- Text: `script/` (format set in phase 4). Tables: `tbl/`. Glossary: `glossary.md`. RE notes index: `docs/re/README.md`. Fonts and their licences: `docs/fonts.md`.
+- Text (all of it pictures): `script/pages.json` (BG pages), `script/labels.json` (sprite and BG-art labels); format in `docs/re/text.md`, codec and `render OUT` in `tools/pages.py`. Glossary: `glossary.md`. RE notes index: `docs/re/README.md`. Fonts and their licences: `docs/fonts.md`.
 
 ## Rulings
 - Edit source files (.py .lua .asm .tbl .json) only with the file-edit tool; scripts here read and analyse, never `.replace()` and write back.

@@ -1,7 +1,7 @@
 # Graphics text survey (phase 1)
 
 Every Japanese element in the game: it is all graphics (`text.md`). Block = file offset of the LZSS block. The Japanese
-here is a first read from the renders; phase 4 makes the checked transcription. State = the warp number (`engine.md`).
+here is a first read from the renders; `script/` holds the checked transcription. State = the warp number (`engine.md`).
 Proof: seen = in an emulator shot. `tools/debug/scenes.tsv` names the warp scenes that show each row; their proof shots
 land in `work/states/<scene>.png`.
 
@@ -14,10 +14,10 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 
 | Id | Screen | State | Sheet | Map | Japanese | Proof |
 |---|---|---|---|---|---|---|
-| P1 | Title menu, copyright | $01 | 09EA12 | 09EA12 | 〔物語〕〔パスワード〕〔バトル〕 ©1994 BPS | seen |
-| P2 | Title, wrong controller warnings | $01 | 09EA12 | 09EA12 | マウス、スコープなどをはずしてね! / マルチタップは2Pがわに! | seen |
-| P3 | Attract, 8 rule pages | $0B | 0C0C0D | 0C1B47 | ドッチー開催 やりたいの集まれ! バンプス島で やるよ! / ドッチー・ルール / ボールをぶつける / ダメージが たまったら まけちゃうよ! / 4人でサバイバル! ボール投げたり ジャンプをしたり / おそいボールは ひろえるぞ! / さあ! みんなで ボールを ぶつけあえ! / メンバーの しょうかいだ! | seen |
-| P4 | Character profiles, 8 characters | $1B | 0B614D | 0B72F4 | クック (rooster), パンジー (kangaroo), コンタ (fox), モギィ (mole), ルーサー (monkey), カケル (tiger), キョウコ (frog, from テトリス・バトル・外伝), ベイブ (bear): 3-5 lines each | seen |
+| P1 | Title menu, copyright | $01 | 03F54A | 09EA12 | 〔物語〕〔パスワード〕〔バトル〕 ©1994 BPS | seen |
+| P2 | Title, wrong controller warnings | $01 | 03F54A | 09EA12 | マウス、スコープなどをはずしてね! / マルチタップは2Pがわに! | seen |
+| P3 | Attract, 8 rule pages | $0B | 0C0C0D | 0C1B47 | ドッチー開催 やりたいの集まれ! バンプス島で やるよ! / ドッチー・ルール / ボールをぶつけろ / ダメージが たまったら まけちゃうよ! / 4人でサバイバル! ボール投げたり ジャンプをしたり / おそいボールは ひろえるぞ! / さあ! みんなで ボールを ぶつけあえ! / メンバーの しょうかいだ! | seen |
+| P4 | Character profiles, 8 characters | $1B | 0B614D | 0B72F4 | クック (rooster), バンジー (kangaroo), コンタ (fox), モギィ (mole), ルーサー (monkey), カケル (tiger), キョウコ (frog, from テトリス・バトル・外伝), ベイブ (bear): 3-5 lines each | seen |
 | P5 | Battle setup | $1D | 0B8BB6 | 0B8FCC | 何人でやるかい? 1 2 3 4 / 何本せんしゅ? 1 2 3 4 5 | seen |
 | P6 | Continue answers | $11 | 0BE21B | 0BE422 | はい / いいえ | seen |
 | P7 | Stage clear | $25 | 08ED4B | 0BFB31 | ステージ1-6クリアー + 11 cheer lines (やったぜ! 勝っちゃいましたね! つぎもがんばるぞ! 負けないぞ! めざせパーフェクト! わりとカンタンだったな! ヤリー! ブラボー! さあ、勝ちまくるぞ! クックドゥール! はやくニンゲンにもどりたい!). クックドゥール! is only for クック, はやくニンゲン... only for キョウコ | seen |
@@ -44,13 +44,14 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 |---|---|---|---|---|---|
 | S1 | Attract island name | $0B | 0C0000 | バンプス島 | seen |
 | S2 | Stage map | $19, $17 | 0B0000 | ステージをえらんでね! / ここでバトルぞ! / サバンナ ファーム コールド デザート コースト スペース | seen |
-| S3 | Character select and star table: names, prompt | $17, $21 | 0C1FF6 | クック コンタ モギィ パンジー ベイブ ルーサー カケル キョウコ / どのキャラクターにしますか? The dark kana pieces (tiles $E8-$FF, $140-$156: リ ン エ ナ ー) are leftovers: no metasprite uses them, nothing to translate | seen |
+| S3 | Character select and star table: names, prompt | $17, $21 | 0C1FF6 | クック コンタ モギィ バンジー ベイブ ルーサー カケル キョウコ / どのキャラクターにしますか? The dark kana pieces (tiles $E8-$FF, $140-$156: リ ン エ ナ ー) are leftovers: no metasprite uses them, nothing to translate | seen |
 | S4 | Battle setup, multitap warning | $1D | 0B7A27 | マルチタップがつながってません。 / コントローラーがつながってません。 | seen |
 | S5 | Password messages | $1F | 0B9169 | パスワードをいれてね! / パスワードがちがいます! / メモってね! | seen |
 | S6 | Continue box | $11 | 0BD0AE | ゲームをつづけますか? (CREDITS is English) | seen |
 | S7 | Draw | $23 | 0BE544 | ひきわけ | seen |
 | S8 | Match won | $2C | 026E71 | 勝ち | seen |
 | S9 | Game over | $33 | 04EB73 | おわり | seen |
-| S10 | Podium flag, 4 wave frames | $35 | 04E2AA | 1位, dark on blue | seen |
+| S10 | Podium flag, 4 wave frames | $35 | 04E2AA | BPS (the company's logo, dark on blue): English already | seen |
 
-26 rows. Kept Japanese: none (D5 allows the logo only if it has no official English version; decide B1/B2 in phase 6).
+26 rows. Metasprite of each label: `script/labels.json`. The label sheets' other tiles were viewed in phase 4: art, and
+the S3 leftovers. Kept Japanese: none (D5 allows the logo only if it has no official English version; decide B1/B2 in phase 6).

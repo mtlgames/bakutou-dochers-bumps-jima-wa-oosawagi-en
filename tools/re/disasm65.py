@@ -1,6 +1,7 @@
 """Compact multi-column 65816 listing of the original ROM (wraps the skill's dis65816.py).
 
-python -X utf8 tools/re/dis.py ADDR COUNT [--m8] [--x8] [--cols N]
+python -X utf8 tools/re/disasm65.py ADDR COUNT [--m8] [--x8] [--cols N]
+(Never name it dis.py: that shadows the standard library for every script in this folder.)
 """
 import re
 import subprocess

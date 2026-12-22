@@ -17,4 +17,5 @@ Addresses are for the dump in `rom.sha1` unless a note says otherwise.
 | `graphics.md` | Survey of all 26 Japanese elements with their blocks | verified, some rows static only |
 
 Tools: `tools/lzss.py scan --out work/blocks`; `tools/re/loads.py > work/loads.txt`, then `tools/re/screens.py work/screens`
-composes every screen offline; `tools/re/dis.py ADDR COUNT`; `tools/debug/state.lua` jumps to a main state.
+composes every screen offline; `tools/re/disasm65.py ADDR COUNT`; `tools/re/sprites.py` logs and renders the metasprites
+of a scene; `tools/debug/state.lua` jumps to a main state.
