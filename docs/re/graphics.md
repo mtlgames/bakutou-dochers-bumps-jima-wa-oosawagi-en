@@ -37,6 +37,7 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 | B3 | Star table heading | $21 | 0BB2B4 | 0BBA47 | 星取表 (vertical) | seen |
 | B4 | Password heading | $1F | 0B9760 | 0BAE8C | パスワード | seen |
 | B5 | Podium banner | $35 | 024A5B, 025EAA | 016C3F, 04E080 | 優勝 | seen |
+| B6 | Battle, status bar: plate over the portrait of a player who is out | $0D | 0F201C (2bpp, tiles $8E-$95) | words at `$CF:1A28` | アウト | seen |
 
 ## Sprite text (4bpp sheet, metasprites)
 
@@ -53,8 +54,10 @@ boot logo: all render as noise in 2bpp and 4bpp (guess: none was traced).
 | S9 | Game over | $33 | 04EB73 | おわり | seen |
 | S10 | Podium flag, 4 wave frames | $35 | 04E2AA | BPS (the company's logo, dark on blue): English already | seen |
 
-26 rows. Metasprite of each label: `script/labels.json`. The label sheets' other tiles were viewed in phase 4: art.
+27 rows. Metasprite of each label: `script/labels.json`. The label sheets' other tiles were viewed in phase 4: art.
 Phase 8 checked the survey from the other side, by metasprite (`engine.md` §Sprites): only リーチ had been missed.
+Phase 9's playtest found B6: it sits in the status bar's font, which phase 1 took for all English, and the win cheat ends
+a round before anyone is out. The rest of that sheet and of a battle's VRAM was then viewed tile by tile: English or art.
 
 Phase 6: every row is drawn in English by the build (`tools/draw.py`; the BG art in `draw.REDRAWN`). Kept Japanese under
 D5, since no official English logo exists (web search 2026-12-22): the lettering 爆投ドッチャーズ on the title (B1; its

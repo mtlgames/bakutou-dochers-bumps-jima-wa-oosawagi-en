@@ -32,5 +32,6 @@
  {"id": "B2-1", "tiles": "04F507", "map": "015E0C", "jp": "爆投ドッチャーズ\nバンプス島は大さわぎ", "en": "", "notes": "the logo as dim wallpaper behind continue and game over; second map 015C2A; decision D5"},
  {"id": "B3-1", "tiles": "0BB2B4", "map": "0BBA47", "jp": "星取表", "en": "WINS", "notes": "star table heading, written vertically between the portraits"},
  {"id": "B4-1", "tiles": "0B9760", "map": "0BAE8C", "jp": "パスワード", "en": "PASSWORD", "notes": "password heading"},
- {"id": "B5-1", "tiles": "025EAA", "map": "04E080", "jp": "優勝", "en": "WINNER", "notes": "podium front"}
+ {"id": "B5-1", "tiles": "025EAA", "map": "04E080", "jp": "優勝", "en": "WINNER", "notes": "podium front"},
+ {"id": "B6-1", "tiles": "0F201C", "hud": "8E", "jp": "アウト", "en": "OUT", "notes": "battle: replaces the portrait of a player who is out; hud = first of 4 x 2 tiles in the 2bpp status bar font"}
 ]

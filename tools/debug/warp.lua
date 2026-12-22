@@ -80,6 +80,8 @@ for n = 0, 5 do
   SCENES["battle_" .. n + 1] = { state = 0x0D, ram = { { STAGE, n }, { PLAYERS, 1 }, { CHAR + 2, 1 }, { CHAR + 4, 2 },
     { CHAR + 6, 3 } } }
 end
+-- The status bar's portrait frames are drawn from each player's health ($3E of the player's task); below 1 it says OUT.
+SCENES.battle_out = { state = 0x0D, ram = SCENES.battle_1.ram, hook = { 0x82967C, { 0x3E, 0 } }, page = { 0x3E, 0 } }
 for n = 0, 1 do  -- characters 1-4, then 5-8, each with its name
   SCENES["stars_" .. n + 1] = { state = 0x21, ram = { { MENU, 2 }, { PLAYERS, 4 }, { WINS_NEEDED, 5 }, { WINNER, 1 },
     { CHAR, 4 * n }, { CHAR + 2, 4 * n + 1 }, { CHAR + 4, 4 * n + 2 }, { CHAR + 6, 4 * n + 3 },

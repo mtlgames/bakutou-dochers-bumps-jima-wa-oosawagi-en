@@ -35,3 +35,10 @@ One line each: the reference file it belongs in, then the fact.
 - emulator-qa.md §Stress saves: a "fullest table" scene (every counter at its maximum) showed a label that appears only at match point; no survey, playthrough or 80 warps had.
 - emulator-qa.md §Visual QA: `vqa.py` pairs EN and JP side by side, so a 768-px sheet becomes 1536 px or more and is shrunk to mush by the reader; keep flow sheets at 2 columns of 256-px frames.
 - emulator-qa.md §Long runs: other sessions on the machine share the emulator slots and may stop your runs by a loose process pattern; check the tour's last log line before trusting its folder (a killed run left a full-looking one).
+- pipeline.md §Release: the default `.gitignore` line `release/` also hides `docs/release/`, where a zip README may live; it was put in `docs/zip/` here.
+- pipeline.md §Release: `qa_gate.py scope` counts `tools/release.py` as code that reaches the build, so writing it in phase 9 made all 86 scenes stale: pass `init --ignore` with the defaults plus `tools/release.py`.
+- pipeline.md §Release: a picture-text game needs two commands in one release step; `run()` here also takes a list of commands (worth adding to `assets/release.py`).
+- pipeline.md §Recon: to check a cart dump against No-Intro, grep the libretro database (`metadat/no-intro/<system>.dat` on GitHub); web search finds no hashes.
+- emulator-qa.md §Agent playtest: `play.py` ignores presses on a new session's first call (it only waits) yet logs them, so "L+R held at power-on" silently gave the normal boot; make that state with `emu.py --route-str ... --state-out`, then start with `--state`.
+- emulator-qa.md §Agent playtest: a win cheat that ends rounds early hides what only a real fight shows (here アウト, on a player knocked out). Give one playtester no cheat, and tour one battle left alone until it ends.
+- graphics.md §Survey: a font sheet with ready-made words needs every tile laid out at the width the game draws it: a 4 x 2 plate split over two rows of a 16- or 32-column render was read as noise and the sheet ticked "all English".

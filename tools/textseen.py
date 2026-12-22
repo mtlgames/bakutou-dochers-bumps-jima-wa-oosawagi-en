@@ -47,6 +47,9 @@ def pictures():
             new = draw.REDRAWN[e["id"]](old, e["en"])
             # On both ROMs the crowd stands in front of the podium from row 133 down.
             out.append((e["id"], g, jp, e["en"], 0, {p: v for p, v in new.items() if v and (g != "B5" or p[1] < 133)}))
+        elif "hud" in e:
+            px = {p: v for p, v in draw.out_plate(draw.hud(rom, e)[2], e["en"]).items() if v}
+            out.append((e["id"], g, jp, e["en"], None, px))
         else:
             art = pages.tiles(lzss.decompress(rom, int(e["tiles"], 16))[0], 4)
             for k in range(len(e["sprites"])):

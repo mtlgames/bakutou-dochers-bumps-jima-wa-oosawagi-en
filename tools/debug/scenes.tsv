@@ -55,6 +55,8 @@ battle_3	0x7E0001=0x0E	1320
 battle_4	0x7E0001=0x0E	1320
 battle_5	0x7E0001=0x0E	1320
 battle_6	0x7E0001=0x0E	1320
+# B6: every player out
+battle_out	0x7E0001=0x0E	1320
 # S7
 draw	0x7E0001=0x24	1260
 # B3 and the names of S3

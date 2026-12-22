@@ -31,7 +31,7 @@ def test_every_named_block_unpacks(rom):
 def test_survey_names_real_blocks(rom):
     text = (ROOT / "docs/re/graphics.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\| ([PBS]\d+) \|(.+)$", text, re.M)
-    assert len(rows) == 26
+    assert len(rows) == 27
     blocks = {off for off, _, _ in lzss.scan(rom)}
     for rid, row in rows:
         named = {int(x, 16) for x in re.findall(r"\b0[0-9A-F]{5}\b", row)}

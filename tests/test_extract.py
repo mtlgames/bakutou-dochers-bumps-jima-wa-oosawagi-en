@@ -40,7 +40,8 @@ def lines():
 
 
 def test_tile_codec_roundtrips(block):
-    sheets = {(s, 2) for s in pages.SHEETS} | {(int(e["tiles"], 16), 4) for e in pages.script("labels")}
+    sheets = {(s, 2) for s in pages.SHEETS} | {(int(e["tiles"], 16), 2 if "hud" in e else 4)
+                                                 for e in pages.script("labels")}
     for off, bpp in sheets:
         assert pages.untiles(pages.tiles(block(off), bpp), bpp) == block(off), hex(off)
 
@@ -110,7 +111,7 @@ def test_labels_draw_from_their_sheet(block):
     rom = build.SRC.read_bytes()
     for e in pages.script("labels"):
         art = pages.tiles(block(int(e["tiles"], 16)), 4)
-        assert ("sprites" in e) != ("map" in e), e["id"]
+        assert len({"sprites", "map", "hud"} & e.keys()) == 1, e["id"]
         for index, base in e.get("sprites", []):
             assert any(pages.label(rom, art, int(index, 16), int(base, 16))[2]), e["id"]
 

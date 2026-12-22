@@ -6,3 +6,5 @@
 - [x] `B5-1` (with S8-1) - 優勝, winning the championship, vs 勝ち, winning a match - both read "WINNER" - `CHAMP` (waived: `glossary.md` rules on it)
 - [x] `P7-14` - "Going for a perfect!" sounds clipped - `Going for perfect!` (waived: "a perfect" is the usual word for a round won without damage)
 - [x] `P2-32` - など ("and so on") is dropped from the mouse and Super Scope warning (waived: the game tests for those two, and "etc." doesn't fit the line)
+- [x] `P7-14` - playtest: "Going for a perfect!" reads cut off - `Aiming for perfection!` (fixed; the line above is replaced; the next story review found it calm and offered `Let's go for perfect!`: waived, that has the same cut-off "perfect")
+- [x] `P3-21` - "jump out of the way" adds dodging - `jump around...` (waived: the page is about dodging, and the line's width is checked by the build)

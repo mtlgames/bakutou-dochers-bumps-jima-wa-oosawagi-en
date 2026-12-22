@@ -49,5 +49,7 @@ The full list of both is `graphics.md`.
 
 ## HUD font
 
-`$CF:201C` (2bpp, also at `$82:DE4F`): ASCII A-Z 0-9 plus ready-made words STAGE, CLEAR, PAUSE, HURRY UP, TIME. All English
-already. **verified** (rendered)
+`$CF:201C` (2bpp, also at `$82:DE4F`): ASCII A-Z 0-9 plus ready-made words STAGE, CLEAR, PAUSE, HURRY UP, TIME, in English
+already, and the plate アウト (tiles $8E-$95, 4 x 2: survey row B6). `$82:966B` draws a player's frame in the bar from the
+health at +$3E of the player's task: from 201 green, 101 yellow, 1 red, below 1 the plate (map words at `$CF:19F8`,
+`1A08`, `1A18`, `1A28`). **verified** (poked, warp `battle_out`)

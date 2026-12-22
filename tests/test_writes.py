@@ -16,6 +16,7 @@ pytestmark = pytest.mark.skipif(not build.SRC.is_file(), reason="ROM absent")
 CHECKSUM = range(0xFFDC, 0xFFE0)
 ALLOWED = [
     range(0xFFD7, 0xFFD8), CHECKSUM,  # header: ROM size, checksum
+    range(0x284AE, 0x284B7),          # battle load: pointer to the status bar's font (OUT)
     range(0x28A39, 0x28A86),          # bank bytes in the metasprite reader
     range(0x29DB4, 0x2EE86),          # scene code: block pointers and sizes, label records, two hooks
     range(0x100000, 0x200000),        # the new megabyte

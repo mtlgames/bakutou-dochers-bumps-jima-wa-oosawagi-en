@@ -31,3 +31,4 @@ B2	px	128	work/qa/marker/gameover.png	the logo as wallpaper: no box of its own, 
 B3	px	28	work/qa/marker/stars_1.png	vertical heading between the portraits, one letter a line	0	mid	5
 B4	px	92	work/qa/marker/password.png	heading plate	0	mid	1
 B5	px	52	work/qa/marker/podium.png	podium front	0	mid	1
+B6	px	30	work/qa/marker/battle_out.png	plate in the status bar	0	mid	1

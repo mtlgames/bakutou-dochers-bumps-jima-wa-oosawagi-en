@@ -15,4 +15,4 @@ No plot twists; the only running bits are the characters' own.
 `scripts:` = id prefixes in the order the player meets them (read by `tools/batches.py chapters`).
 
 ## Whole game
-scripts: B1 P1 P2 S1 P3 P4 P5 S4 P11 S3 S2 S7 S8 B3 P7 S5 B4 S6 P6 S9 B2 B5 P8 P9 P10
+scripts: B1 P1 P2 S1 P3 P4 P5 S4 P11 S3 S2 B6 S7 S8 B3 P7 S5 B4 S6 P6 S9 B2 B5 P8 P9 P10

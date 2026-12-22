@@ -148,7 +148,7 @@ def english(e, box, marker):
     if group(e) == "keep":
         return None
     if marker:
-        if group(e) in BIG:
+        if group(e) in BIG or "hud" in e:  # the id alone just fits
             return [e["id"]]
         if e["id"] == TORTURE:
             return [f"[{TORTURE}]", *("".join(map(chr, range(a, min(a + 24, 127)))).strip() for a in range(32, 127, 24)),
@@ -511,6 +511,31 @@ def podium(old, text):
     return new | {(128 - w // 2 + x, 116 + y): v for (x, y), v in art.items()}
 
 
+def out_plate(old, text):
+    """B6: {(x, y): colour} of the 32x16 plate in the status bar, near-white (2; 3 is grey) on blue; the original's shape."""
+    w, _, bits = ink(text)
+    if w > boxes()["B6"]["w"]:
+        raise ValueError(f"B6-1: {w} px in a box of {boxes()['B6']['w']}: {text!r}")
+    new = {p: min(v, 1) for p, v in old.items()}
+    return new | {(16 - w // 2 + i % w, 1 + i // w): 2 for i, v in enumerate(bits) if v == 1}
+
+
+def hud(rom, e):
+    """(tiles of the status bar's 2bpp font, numbers of the plate's 4 x 2 tiles, its pixels)"""
+    art = pages.tiles(lzss.decompress(rom, int(e["tiles"], 16))[0], 2)
+    numbers = range(int(e["hud"], 16), int(e["hud"], 16) + 8)
+    return art, numbers, {(c % 4 * 8 + i % 8, c // 4 * 8 + i // 8): v for c, t in enumerate(numbers)
+                          for i, v in enumerate(art[t])}
+
+
+def hud_edit(rom, e, text):
+    art, numbers, old = hud(rom, e)
+    new = out_plate(old, text)
+    for c, t in enumerate(numbers):
+        art[t] = bytes(new[c % 4 * 8 + i % 8, c // 4 * 8 + i // 8] for i in range(64))
+    return {int(e["tiles"], 16): pages.untiles(art, 2)}
+
+
 REDRAWN = {"B1-1": ribbon, "B3-1": star_heading, "B4-1": plate, "B5-1": podium}
 
 
@@ -552,6 +577,8 @@ def art_edits(rom, marker):
     for e in script("labels"):
         if not marker and e["en"] and e["id"] in REDRAWN:
             out |= redraw(rom, e)
+        if "hud" in e and (lines := english(e, table[group(e)], marker)):
+            out |= hud_edit(rom, e, lines[0])
         spec = BG_ART.get(e["id"])
         if not spec or not marker:
             continue

@@ -99,7 +99,9 @@ def test_sheets_that_grew_are_loaded_whole(rom, built):
         block = (rom[m.start(2)] & 0x3F) << 16 | int.from_bytes(m[1], "little")
         size = build.SIZE.search(out, m.end(), m.end() + 0x40)
         if block in blocks and size:
-            assert not any(blocks[block][int.from_bytes(size[1], "little"):]), hex(block)
+            left = int.from_bytes(size[1], "little")
+            # The win screen takes only the letters of the status bar's font, as in the original; it has no OUT plate.
+            assert not any(blocks[block][left:]) or (block, left) == (0x0F201C, 0x900), hex(block)
 
 
 def test_labels_read_back_from_the_new_metasprites(rom, flag, built):
@@ -151,6 +153,19 @@ def test_redrawn_bg_art_changes_only_its_own_place(rom):
         changed = [p for p in old if old[p] != now[p]]
         x0, y0, x1, y1 = area[e["id"]]
         assert changed and all(x0 <= x < x1 and y0 <= y < y1 for x, y in changed), e["id"]
+
+
+def test_the_out_plate_changes_only_its_tiles(rom):
+    """Status bar font: the plate keeps its shape, every other letter and digit of the sheet stays."""
+    e = next(e for e in pages.script("labels") if e["id"] == "B6-1")
+    art, numbers, old = draw.hud(rom, e)
+    now = pages.tiles(draw.hud_edit(rom, e, e["en"])[int(e["tiles"], 16)], 2)
+    assert {t for t, cell in enumerate(now) if cell != art[t]} == set(numbers)
+    new = draw.out_plate(old, e["en"])
+    assert {p for p, v in new.items() if v} == {p for p, v in old.items() if v}
+    assert set(new.values()) == {0, 1, 2}  # no grey (3) of the old letters
+    with pytest.raises(ValueError, match="box of 30"):
+        draw.out_plate(old, "OUTSIDE")
 
 
 def test_the_ribbon_keeps_no_trace_of_the_old_line(rom):

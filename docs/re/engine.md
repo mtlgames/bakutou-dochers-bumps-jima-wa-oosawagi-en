@@ -54,7 +54,7 @@ marked (T).
     players, `$7EA012` wins needed, `$7EA014` continues (BCD), `$7E3852` winner 0-3, `$7EA016`+2n stars of player n.
   - `$7E3802`+2n character of player n: 0 クック, 1 バンジー, 2 コンタ, 3 モギィ, 4 ルーサー, 5 カケル, 6 キョウコ, 7 ベイブ.
   - `$0014` flags: 1 space stage open (button sequence `$82:C72B` on the title: R L Up Down X Y B A, checked at
-    `$82:C6C6`; at most 5 frames between presses, the first right after the fade; code read, not played), 4 second quest (L+R held on pad 1 at
+    `$82:C6C6`; at most 5 frames between presses, the first right after the fade; entered with scripted buttons, 2-3 frames each: flag set), 4 second quest (L+R held on pad 1 at
     power-on: red title, stage records from +$1B0, "true champion" ending), 8 purple title (pad 1 = $C440, pad 2 =
     $3030 held at power-on; no other effect found, not traced further).
   - `$000E` bit $40: the password is typed in, else shown; bit $80: characters can be chosen.

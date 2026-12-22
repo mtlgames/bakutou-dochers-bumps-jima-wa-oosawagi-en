@@ -1,7 +1,7 @@
 # Bakutou Dochers: Bumps-jima wa Oosawagi English translation
 
 Unofficial English fan translation of **Bakutou Dochers: Bumps-jima wa Oosawagi** (Super Famicom, BPS, 1994): the source
-text and tools that build the patch. Work in progress; no release yet.
+text and tools that build the patch.
 
 **Just want to play?** Download the patch from [Releases](../../releases) and follow its README. This repository holds
 no game data you can play; you need your own dump of the Japanese game.
@@ -13,13 +13,15 @@ helps most.
 
 | Part | Status |
 |---|---|
-| <Dialogue / story> | <Translated> |
-| <Menus, items, skills, system messages> | <Translated> |
-| <Title screen, logos, graphics with text> | <Translated / Left in Japanese> |
-| <Name entry> | <Translated / Japanese kana only> |
-| <Songs, voiced lines, credits roll> | <Left in Japanese> |
+| Story prologue, rules, character profiles, stage-clear lines, endings | Translated |
+| Menus, battle setup, password screens, warnings | Translated |
+| Character and stage names, battle status bar, star table, match results, game over (graphics with text) | Translated (redrawn) |
+| Credits | Translated; four staff pseudonyms are romanized from kana by ear |
+| Title screen | Ribbon and menu translated; the logo lettering 爆投ドッチャーズ, also the dim wallpaper behind the continue and game over screens, is left in Japanese (no official English title was found) |
 
-Known issues: <none known / see [Issues](../../issues)>.
+The game has no save file and no name entry. Passwords are the same as in the Japanese game.
+
+Known issues: see [Issues](../../issues).
 
 ## What's here
 
@@ -43,7 +45,8 @@ Needs Python 3.12+ and your own dump of the Japanese game.
 git clone https://github.com/mtlgames/bakutou-dochers-bumps-jima-wa-oosawagi-en
 cd bakutou-dochers-bumps-jima-wa-oosawagi-en
 # copy your dump to: rom/Bakutou Dochers - Bumps-jima wa Oosawagi (Japan).sfc
-#   (1,048,576 bytes, SHA-1 9635b097fbd93f90ce68da9483347002ad2beb02; the build refuses any other dump, see rom.sha1)
+#   (No-Intro name; 1,048,576 bytes, no copier header, CRC32 94BFCC92, MD5 0af9942d16a95e484c5b689e80ccb6ae,
+#   SHA-1 9635b097fbd93f90ce68da9483347002ad2beb02; the build refuses any other dump, see rom.sha1)
 python -X utf8 build.py                                # -> build/dochers_en.sfc
 python -X utf8 tools/check.py                          # tests + text lint
 ```

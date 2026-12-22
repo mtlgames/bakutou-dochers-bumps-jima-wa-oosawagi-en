@@ -9,11 +9,11 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 - Check:    `python -X utf8 tools/check.py`  (tests + lint; the pre-commit hook runs this)
 - Smoke:    `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/smoke --route tools/routes/boot.txt --smoke`
 - Warp:     `python -X utf8 tools/skill.py emu.py build/dochers_en.sfc --out work/qa/warp --script tools/debug/warp.lua --var "SCENE='NAME'" --frames N` (scenes and their N: `tools/debug/scenes.tsv`, the warp itself happens at frame 959; `--var WIN=1` wins battles; never ask the user to play to a scene)
-- Scenes:   the phase 2 check in `docs/status.json` shoots all 81 into `work/states/NAME.png` + `.mss` (110 s). A few scenes: pass a TSV with only their lines. After a break: add `--resume`
+- Scenes:   the phase 2 check in `docs/status.json` shoots all 82 into `work/states/NAME.png` + `.mss` (110 s). A few scenes: pass a TSV with only their lines. After a break: add `--resume`
 - QA tour:  `python -X utf8 tools/tour.py en [NAME ..]` (all scenes + 8 unwarped flows, EN; `jp` = the original, done once; 5-10 min, so start it detached), then `python -X utf8 tools/textseen.py` (every English picture found whole in some frame; 35 s)
 - QA gate:  `python -X utf8 tools/skill.py qa_gate.py scope|init|todo|check work/qa/manifest.tsv ...`, verdicts by `vqa.py` (full lines in `docs/status.md`)
 - Story:    `tools/batches.py chapters`, `tools/story_prompt.py > work/review/P.md`, `review_agent.py` on it, `qa_gate.py verdict` (after every text change)
-- Release:  `python -X utf8 tools/release.py --version X.Y` (phase 9; patch + verify; never publish without the user)
+- Release:  `python -X utf8 tools/release.py --version X.Y` (every gate, then patch, verify and zip in `release/`; `--force` overwrites that version; never publish without the user). The zip's README: `docs/zip/README.md`
 - Clean:    `python -X utf8 tools/clean.py` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
 
 ## Paths
