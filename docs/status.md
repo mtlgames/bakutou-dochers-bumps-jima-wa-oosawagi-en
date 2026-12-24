@@ -2,8 +2,8 @@
 
 Updated at the end of every session. Keep it to what the next session needs; history is in git.
 
-- **Phase:** 9. Release: done 2026-12-22. `release/Bakutou_Dochers_EN_v1.0.zip` (patch + README) is built and verified, not
-  published (D7). All phases pass.
+- **Phase:** 9. Release: `release/Bakutou_Dochers_EN_v1.0.zip` (patch + README), built and verified 2026-12-22, published
+  as GitHub release v1.0 on 2026-12-24 (D10). All phases pass.
 - **Done:** recon in `docs/re/`. The game has **no text strings**: everything is LZSS tile sheets + tilemaps, or sprite
   labels (`docs/re/graphics.md`, 27 rows).
   `tools/debug/warp.lua` reaches 82 named scenes from a cold boot (`tools/debug/scenes.tsv`); that also stands in for a
@@ -19,7 +19,9 @@ Updated at the end of every session. Keep it to what the next session needs; his
   "OUT"), and one clipped line (P7-14); both fixed after the playtest. Then six battles, one a stage, ran by themselves to
   the end: no other Japanese. New verdict round with `--passes 2`: 159 sheets, 20 flags cleared at full size by the
   controller (`work/qa/verdicts/recheck_*.tsv`).
-- **Next:** the user plays and publishes `release/Bakutou_Dochers_EN_v1.0.zip`; `gh release create` is theirs to run.
+  The user's own QA session (2026-12-24, `humanqa.py serve --orca`): no reports, "all good".
+- **Next:** nothing planned; player bug reports come in as GitHub issues. `tools/clean.py` ran after the release, so first
+  redo the "Fresh clone" steps in `AGENTS.md` and build.
   A later version: change, build, `qa_gate.py scope`, re-tour what it names, verdicts, `tools/release.py --version X.Y`.
 - **QA commands** (paths as below, or scoping stops working):
   - tour (detached, 5-10 min for all): `tools/tour.py en`, or only the scenes that `qa_gate.py scope work/qa/manifest.tsv`
