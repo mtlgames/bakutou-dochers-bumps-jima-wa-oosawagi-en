@@ -14,7 +14,7 @@ Skill: translate-retro-game (Claude Code: plugin, enabled in .claude/settings.js
 - QA gate:  `python -X utf8 tools/skill.py qa_gate.py scope|init|todo|check work/qa/manifest.tsv ...`, verdicts by `vqa.py` (full lines in `docs/status.md`)
 - Story:    `tools/batches.py chapters`, `tools/story_prompt.py > work/review/P.md`, `review_agent.py` on it, `qa_gate.py verdict` (after every text change)
 - Release:  `python -X utf8 tools/release.py --version X.Y` (every gate, then patch, verify and zip in `release/`; `--force` overwrites that version; never publish without the user). The zip's README: `docs/zip/README.md`
-- Clean:    `python -X utf8 tools/clean.py` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
+- Clean:    `python -X utf8 "$(python tools/skill.py)/scripts/clean.py"` (published projects: lists rebuildable/downloadable files; `--yes` deletes)
 
 ## Paths
 - Original ROM: `rom/Bakutou Dochers - Bumps-jima wa Oosawagi (Japan).sfc` (1 MiB HiROM/FastROM, no SRAM, no copier header; gitignored; SHA-1 in `rom.sha1`, checked by `tools/check_rom.py`). Emulator: this repo's own copy in `tools/mesen/` (MesenCE qa-3), assembler `tools/asar/` (v1.91); both gitignored, version and URL in their `SOURCE.txt`; settings in `tools/emu-config/`. Savestates: `work/states/`. Proof shots: `work/qa/shots/`; `docs/screenshots/` holds only the 4 project-page images.
